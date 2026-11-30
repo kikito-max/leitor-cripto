@@ -1,24 +1,1619 @@
-<html>
+<!DOCTYPE html>
+<html lang="pt-BR">
 <head>
-<title>CoolROM.com File</title>
-<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
-<META http-equiv=refresh content="10; url=http://www.coolrom.com/"> 
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0e14">
+<title>Terminal Cripto · Binance ao vivo</title>
+<script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
+<script>window.LightweightCharts||document.write('<script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"><\/script>')</script>
+<style>
+:root{
+  --bg:#0b0e14; --panel:#11151d; --panel2:#0e121a; --border:#1e2533;
+  --text:#d7dce5; --muted:#7c8696; --up:#26d98b; --down:#ff5b6e; --warn:#f0b90b; --blue:#4c8dff;
+  --sans:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+button{font-family:inherit}
+
+/* ---------- Barra superior ---------- */
+.topbar{display:flex;align-items:center;gap:12px 16px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--border);flex-wrap:wrap}
+.brand-wrap{display:flex;flex-direction:column;gap:2px}
+.brand{font-weight:700;letter-spacing:.14em;font-size:13px;display:flex;align-items:center;gap:8px}
+.brand i{width:10px;height:10px;background:var(--warn);transform:rotate(45deg);display:inline-block}
+.brand span{color:var(--muted);font-weight:500}
+.sub{font-size:11px;color:var(--muted);letter-spacing:.03em;padding-left:18px}
+body.hz .sub{color:var(--warn);font-weight:600}
+.controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:6px;overflow:hidden;background:var(--panel2)}
+.seg button{background:none;border:0;color:var(--muted);padding:7px 11px;font:600 12px var(--mono);cursor:pointer;border-right:1px solid var(--border)}
+.seg button:last-child{border-right:0}
+.seg button:hover{color:var(--text)}
+.seg button.active{background:#1a2132;color:#fff}
+body.hz #tfs button[data-tf="1m"],body.hz #tfs button[data-tf="5m"]{color:var(--warn);background:rgba(240,185,11,.10);box-shadow:inset 0 -2px 0 var(--warn)}
+body.hz #tfs button[data-tf="1m"].active,body.hz #tfs button[data-tf="5m"].active{background:rgba(240,185,11,.25);color:#fff}
+select{background-color:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:7px 28px 7px 10px;font:600 13px var(--sans);cursor:pointer;appearance:none;-webkit-appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%237c8696' fill='none' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 10px center}
+select:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+body.hz #platform{border-color:rgba(240,185,11,.6);color:var(--warn)}
+.search{display:flex;align-items:stretch;border:1px solid var(--border);border-radius:6px;background:var(--panel2);overflow:hidden}
+.search:focus-within{border-color:var(--blue)}
+.search input{background:none;border:0;color:var(--text);font:600 13px var(--mono);padding:7px 10px;width:150px;text-transform:uppercase;outline:none}
+.search input::placeholder{color:var(--muted);text-transform:none;font-weight:500}
+.search button{background:#1a2132;border:0;border-left:1px solid var(--border);color:var(--text);padding:0 12px;font:600 12px var(--sans);cursor:pointer}
+.search button:hover{background:#222b40}
+.ticker{display:flex;align-items:center;gap:6px 14px;margin-left:auto;flex-wrap:wrap}
+.price{font:700 22px var(--mono);transition:color .25s}
+.price.flash-up{color:var(--up)} .price.flash-down{color:var(--down)}
+.chg{font:600 13px var(--mono)}
+.hl{color:var(--muted);font:12px var(--mono)}
+.hl b{color:var(--text);font-weight:600}
+.status{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted)}
+.status i{width:8px;height:8px;border-radius:50%;background:var(--warn);flex:none}
+.status.ok i{background:var(--up);animation:pulse 2s infinite}
+.status.err i{background:var(--down)}
+.status button{background:none;border:1px solid var(--border);color:var(--muted);border-radius:5px;padding:2px 8px;font:600 11px var(--sans);cursor:pointer}
+.status button:hover{color:var(--text);border-color:#3a4560}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(38,217,139,.5)}70%{box-shadow:0 0 0 7px rgba(38,217,139,0)}100%{box-shadow:0 0 0 0 rgba(38,217,139,0)}}
+
+/* ---------- Banner de sinal + cronômetro ---------- */
+.banner{display:flex;align-items:center;gap:14px 22px;margin:12px 12px 0;padding:14px 18px;border-radius:10px;border:1px solid var(--border);border-left:6px solid #5a6478;background:var(--panel);flex-wrap:wrap;transition:background .3s,border-color .3s,box-shadow .3s}
+.banner.buy{border-color:rgba(38,217,139,.55);border-left-color:var(--up);background:linear-gradient(90deg,rgba(38,217,139,.16),var(--panel) 65%);box-shadow:0 0 26px rgba(38,217,139,.14)}
+.banner.sell{border-color:rgba(255,91,110,.55);border-left-color:var(--down);background:linear-gradient(90deg,rgba(255,91,110,.16),var(--panel) 65%);box-shadow:0 0 26px rgba(255,91,110,.14)}
+.b-main{flex:1;min-width:250px}
+.b-title{font:800 26px var(--sans);letter-spacing:.03em;color:#b9c1cf;line-height:1.15}
+.banner.buy .b-title{color:var(--up)} .banner.sell .b-title{color:var(--down)}
+.b-sub{font-size:13px;color:var(--muted);margin-top:5px;line-height:1.4}
+.banner.buy .b-sub,.banner.sell .b-sub{color:#c6cdd9}
+.bar{position:relative;height:10px;border-radius:5px;background:#1a2132;overflow:hidden}
+.b-main .bar{margin-top:10px;max-width:520px}
+.bar .fill{position:absolute;top:0;bottom:0;left:0;width:0;border-radius:5px;background:#5a6478;transition:width .4s ease,background .3s}
+.bar .fill.buy{background:var(--up)} .bar .fill.sell{background:var(--down)} .bar .fill.good{background:var(--up)} .bar .fill.mid{background:var(--warn)} .bar .fill.bad{background:var(--down)}
+.bar .tk{position:absolute;top:0;bottom:0;width:2px;background:var(--panel)}
+.b-trig{min-width:170px;text-align:right}
+.k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
+.b-trig .v{font:700 28px var(--mono);margin-top:2px}
+.banner.buy .b-trig .v{color:var(--up)} .banner.sell .b-trig .v{color:var(--down)}
+.b-trig .t{font-size:12px;color:var(--muted);margin-top:2px}
+.b-count{display:none;min-width:170px;text-align:center;padding-left:22px;border-left:1px solid var(--border)}
+body.hz .b-count{display:block}
+.b-count .big{font:800 56px/1 var(--mono);color:var(--warn);margin-top:2px}
+.b-count.urgent .big{color:var(--down);animation:blink 1s steps(2,start) infinite}
+.cd-bar{height:6px;border-radius:3px;background:#1a2132;margin-top:8px;overflow:hidden}
+.cd-bar i{display:block;height:100%;width:0;background:var(--warn)}
+.b-count.urgent .cd-bar i{background:var(--down)}
+.b-count small{display:block;font-size:10px;color:var(--muted);margin-top:6px;line-height:1.35}
+@keyframes blink{50%{opacity:.45}}
+
+/* ---------- Layout ---------- */
+.layout{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:12px;padding:12px}
+.chart-card{position:relative;min-height:0;background:var(--bg);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+#chart{position:absolute;inset:0}
+.legend{position:absolute;z-index:3;top:10px;left:12px;right:12px;pointer-events:none;font:12px var(--mono);display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
+.legend b{font:700 13px var(--sans);letter-spacing:.04em}
+.legend .tfp{background:#1a2132;border-radius:4px;padding:1px 6px;color:var(--muted)}
+.legend .tfp.hzt{color:var(--warn)}
+.legend span{color:var(--muted)} .legend em{font-style:normal;color:var(--text)}
+.legend .k-up{color:var(--up)} .legend .k-down{color:var(--down)}
+.legend .l9{color:var(--warn)} .legend .l21{color:var(--blue)} .legend .l200{color:#f4f6fb}
+.overlay{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:rgba(11,14,20,.78);color:var(--muted);text-align:center;padding:24px;font-size:14px;backdrop-filter:blur(2px)}
+.overlay.hidden{display:none}
+.overlay button{margin-top:12px;background:#1a2132;color:var(--text);border:1px solid var(--border);border-radius:6px;padding:8px 14px;cursor:pointer;font:600 13px var(--sans)}
+
+.side{min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding-right:2px}
+.side::-webkit-scrollbar{width:6px} .side::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:14px}
+.card h2{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+.card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px}
+.card-head h2{margin:0}
+.row{padding:10px 0;border-top:1px solid var(--border)}
+.row:first-of-type{border-top:0;padding-top:0}
+.row .lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px;display:flex;justify-content:space-between;gap:8px}
+.row .lbl b{color:var(--text);letter-spacing:.04em}
+.row p{font-size:13px;line-height:1.5;color:#b9c1cf;margin-top:6px}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font:700 12px var(--sans);letter-spacing:.03em;border:1px solid transparent}
+.badge.up,.badge.under{color:var(--up);background:rgba(38,217,139,.1);border-color:rgba(38,217,139,.3)}
+.badge.down,.badge.over{color:var(--down);background:rgba(255,91,110,.1);border-color:rgba(255,91,110,.3)}
+.badge.side,.badge.neutral{color:#aab3c2;background:rgba(170,179,194,.08);border-color:rgba(170,179,194,.25)}
+
+/* Critérios */
+.checks{list-style:none;display:flex;flex-direction:column;gap:8px}
+.checks li{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.35}
+.checks .ck{font:700 13px var(--mono);flex:none}
+.checks li.ok .ck{color:var(--up)} .checks li.no .ck{color:var(--down)}
+.checks li.no .nm{color:var(--muted)}
+.checks li.sep{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-top:4px;padding-top:8px;border-top:1px dashed var(--border)}
+.checks small{display:block;font:11px var(--mono);color:var(--muted);margin-top:1px}
+.summary{font-size:13px;line-height:1.55;color:#c6cdd9}
+.disclaimer{margin-top:10px;font-size:11px;color:var(--muted);line-height:1.4}
+
+/* Assertividade simulada */
+.acc{margin-bottom:12px;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--panel2)}
+.acc-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;gap:8px}
+.acc-head .k{letter-spacing:.06em}
+.acc-pct{font:700 22px var(--mono)}
+.acc-sub{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.45}
+
+/* Alertas */
+.alerts{list-style:none;display:flex;flex-direction:column;gap:6px}
+.alerts li{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-radius:8px;font-size:13px;line-height:1.4;border:1px solid var(--border);background:var(--panel2)}
+.alerts li.up{border-color:rgba(38,217,139,.35);background:rgba(38,217,139,.07)}
+.alerts li.down{border-color:rgba(255,91,110,.35);background:rgba(255,91,110,.07)}
+.alerts li.warn{border-color:rgba(240,185,11,.4);background:rgba(240,185,11,.07)}
+.alerts li.none{color:var(--muted);border-style:dashed}
+.alerts li .ic{flex:none;font-size:14px;line-height:1.3}
+.hist-t{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin:14px 0 8px;padding-top:12px;border-top:1px solid var(--border)}
+.hist{list-style:none;display:flex;flex-direction:column;gap:5px}
+.hist li{display:grid;grid-template-columns:auto 1fr auto auto;gap:4px 10px;align-items:baseline;padding:6px 10px;border-radius:6px;font-size:12px;background:var(--panel2);border-left:3px solid var(--border)}
+.hist li.up{border-left-color:var(--up)} .hist li.down{border-left-color:var(--down)}
+.hist li.up .hd{color:var(--up)} .hist li.down .hd{color:var(--down)}
+.hist .hm,.hist .hp{color:#c6cdd9} .hist .hs{color:var(--muted)} .hist .hd{font-weight:700}
+.hist li.none{display:block;color:var(--muted);border-left-color:var(--border);border-style:dashed}
+.flash{animation:flash 1.1s ease-in-out 3}
+@keyframes flash{0%,100%{border-color:var(--border);box-shadow:0 0 0 0 transparent}50%{border-color:var(--fc,var(--warn));box-shadow:0 0 0 1px var(--fc,var(--warn)),0 0 16px var(--fc,var(--warn))}}
+.sw{display:inline-flex;align-items:center;gap:8px;background:none;border:0;color:var(--muted);font:600 12px var(--sans);cursor:pointer;padding:6px 0}
+.sw .trk{width:30px;height:16px;border-radius:999px;background:#232b3b;position:relative;transition:background .2s;flex:none}
+.sw .trk::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#8b95a7;transition:transform .2s,background .2s}
+.sw[aria-checked="true"]{color:var(--text)}
+.sw[aria-checked="true"] .trk{background:rgba(38,217,139,.35)}
+.sw[aria-checked="true"] .trk::after{transform:translateX(14px);background:var(--up)}
+
+/* RSI */
+.rsi-val{font:700 34px var(--mono);line-height:1}
+.rsi-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.gauge{position:relative;height:10px;border-radius:5px;background:linear-gradient(to right,rgba(38,217,139,.4) 0 30%,rgba(255,255,255,.08) 30% 70%,rgba(255,91,110,.4) 70% 100%)}
+.gauge .mk{position:absolute;top:-4px;width:4px;height:18px;border-radius:2px;background:#fff;transform:translateX(-50%);transition:left .35s ease;box-shadow:0 0 6px rgba(255,255,255,.5)}
+.gauge-scale{display:flex;justify-content:space-between;margin-top:6px;font:10px var(--mono);color:var(--muted);padding:0 2px}
+.gauge-scale span:nth-child(2){margin-left:-8%}.gauge-scale span:nth-child(3){margin-right:-8%}
+#spark{width:100%;height:56px;margin-top:12px;display:block;background:var(--panel2);border-radius:6px}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+.kv .k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.kv .v{font:600 14px var(--mono);margin-top:2px}
+.kv .v.l9{color:var(--warn)} .kv .v.l21{color:var(--blue)} .kv .v.l200{color:#f4f6fb}
+.kv .v.res{color:var(--down)} .kv .v.sup{color:var(--up)}
+
+.toast{position:fixed;left:50%;bottom:18px;transform:translate(-50%,20px);z-index:20;background:#1a2132;border:1px solid #2c3650;color:var(--text);padding:10px 16px;border-radius:8px;font-size:13px;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:960px){
+  body{height:auto;overflow:auto;min-height:100dvh}
+  .layout{grid-template-columns:1fr;flex:none}
+  .chart-card{height:62vh;min-height:380px}
+  .side{overflow:visible}
+  .controls{width:100%}
+  .search{flex:1;min-width:150px}
+  .search input{width:100%;font-size:16px}
+  select{font-size:16px}
+  .ticker{margin-left:0;width:100%}
+  .hl{display:none}
+  .sw{padding:10px 0}
+  .banner{padding:12px 14px}
+  .b-title{font-size:20px}
+  .b-trig{text-align:left;min-width:0}
+  .b-trig .v{font-size:22px}
+  .b-count{width:100%;border-left:0;padding-left:0;text-align:left;border-top:1px solid var(--border);padding-top:10px}
+  .b-count .big{font-size:48px}
+}
+@media (prefers-reduced-motion:reduce){
+  .status.ok i{animation:none}
+  .b-count.urgent .big{animation:none}
+  .gauge .mk,.bar .fill,.toast,.banner{transition:none}
+  .flash{animation:none;border-color:var(--fc,var(--warn));box-shadow:0 0 0 1px var(--fc,var(--warn))}
+}
+</style>
 </head>
+<body>
 
-<body bgcolor="#FFFFFF" text="#000000">
-<table width="100%" border="0" height="100%">
-<tr><td>
-<div align="center">
-<p><font face="Verdana, Arial" size="5">This file was downloaded 
-from <a href="http://www.coolrom.com/">CoolROM</a></font></p>
-<p><font face="Verdana, Arial" size="5">http://www.coolrom.com/</font></p>
+<header class="topbar">
+  <div class="brand-wrap">
+    <div class="brand"><i></i>TERMINAL<span>CRIPTO</span></div>
+    <div class="sub" id="subtitle">Terminal Cripto · Binance ao vivo</div>
+  </div>
+  <div class="controls">
+    <div class="seg" id="pairs" role="group" aria-label="Pares rápidos">
+      <button type="button" data-sym="BTCUSDT">BTC/USDT</button>
+      <button type="button" data-sym="ETHUSDT">ETH/USDT</button>
+      <button type="button" data-sym="SOLUSDT">SOL/USDT</button>
+    </div>
+    <select id="platform" aria-label="Plataforma">
+      <option value="binance">Binance</option>
+      <option value="hezilex">Hezilex</option>
+      <option value="bybit">Bybit</option>
+      <option value="okx">OKX</option>
+      <option value="kraken">Kraken</option>
+      <option value="coinbase">Coinbase</option>
+      <option value="bitfinex">Bitfinex</option>
+    </select>
+    <form class="search" id="searchForm" autocomplete="off">
+      <input id="pairInput" type="text" inputmode="text" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="20" list="pairList" placeholder="Par: XRPUSDT" aria-label="Buscar qualquer par da Binance">
+      <button type="submit">Ir</button>
+      <datalist id="pairList">
+        <option value="XRPUSDT"><option value="DOGEUSDT"><option value="BNBUSDT"><option value="ADAUSDT">
+        <option value="AVAXUSDT"><option value="LINKUSDT"><option value="DOTUSDT"><option value="TRXUSDT">
+        <option value="LTCUSDT"><option value="SUIUSDT"><option value="PEPEUSDT"><option value="SHIBUSDT">
+        <option value="NEARUSDT"><option value="TONUSDT"><option value="ETHBTC">
+      </datalist>
+    </form>
+    <div class="seg" id="tfs" role="group" aria-label="Tempo gráfico">
+      <button type="button" data-tf="1m">1m</button>
+      <button type="button" data-tf="5m">5m</button>
+      <button type="button" data-tf="15m">15m</button>
+      <button type="button" data-tf="1h">1h</button>
+    </div>
+  </div>
+  <div class="ticker">
+    <div class="price" id="price">—</div>
+    <div class="chg" id="chg">—</div>
+    <div class="hl" id="hl"></div>
+    <div class="status" id="status"><i></i><span id="statusTxt">Conectando…</span><button type="button" id="reconnect" title="Reconectar agora">↻ Reconectar</button></div>
+  </div>
+</header>
 
-<p><font face="Verdana, Arial" size="2">You are now being redirected to the site 
-(click on the link above if this does not work)...</font></p>
+<section class="banner wait" id="banner" aria-live="polite">
+  <div class="b-main">
+    <div class="b-title" id="bTitle">AGUARDANDO CONFLUÊNCIA</div>
+    <div class="b-sub" id="bSub">Carregando indicadores…</div>
+    <div class="bar" role="progressbar" aria-label="Critérios atendidos" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="bBar">
+      <div class="fill" id="bFill"></div>
+      <i class="tk" style="left:25%"></i><i class="tk" style="left:50%"></i><i class="tk" style="left:75%"></i>
+    </div>
+  </div>
+  <div class="b-trig">
+    <div class="k">Preço do gatilho</div>
+    <div class="v" id="bTrig">—</div>
+    <div class="t" id="bTrigT">sem sinal confirmado</div>
+  </div>
+  <div class="b-count" id="countBox">
+    <div class="k">Vela fecha em</div>
+    <div class="big" id="cdNum">--</div>
+    <div class="cd-bar"><i id="cdFill"></i></div>
+    <small>Preço e gatilho vêm da Binance. Confira o preço na Hezilex antes de entrar.</small>
+  </div>
+</section>
 
-</div>
-</td>
-</tr>
-</table>
+<main class="layout">
+  <section class="chart-card">
+    <div class="legend" id="legend"></div>
+    <div id="chart"></div>
+    <div class="overlay" id="overlay">Carregando dados…</div>
+  </section>
+
+  <aside class="side">
+    <section class="card">
+      <h2>Leitura do Mercado <span class="mono" id="readTf" style="letter-spacing:0"></span></h2>
+      <div class="row">
+        <div class="lbl">Tendência (EMA 9 × EMA 21)</div>
+        <span class="badge side" id="trendBadge">—</span>
+        <p id="trendText">Aguardando dados…</p>
+      </div>
+      <div class="row">
+        <div class="lbl">Status do RSI (14)</div>
+        <span class="badge neutral" id="rsiBadge">—</span>
+        <p id="rsiText"></p>
+      </div>
+      <div class="row">
+        <div class="lbl"><span id="checksTitle">Critérios da estratégia</span><b id="checksDir">—</b></div>
+        <ul class="checks" id="checks"></ul>
+      </div>
+      <div class="row">
+        <div class="lbl">Resumo</div>
+        <div class="acc">
+          <div class="acc-head"><span class="k">Assertividade simulada</span><span class="acc-pct" id="accPct">—</span></div>
+          <div class="bar" role="progressbar" aria-label="Assertividade simulada" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="accBar"><div class="fill" id="accFill"></div></div>
+          <div class="acc-sub" id="accSub">Calculando…</div>
+        </div>
+        <div class="summary" id="summary">—</div>
+        <div class="disclaimer">Leitura automática e educativa, baseada apenas em EMA, RSI e volume. Não é recomendação de investimento. Opções de expiração curta têm alto risco de perda.</div>
+      </div>
+    </section>
+
+    <section class="card" id="alertsCard">
+      <div class="card-head">
+        <h2>Alertas</h2>
+        <button type="button" class="sw" id="soundBtn" role="switch" aria-checked="false"><span class="trk"></span><span>Som de Alerta</span></button>
+      </div>
+      <ul class="alerts" id="alerts" aria-live="polite"><li class="none">Sem alertas no momento.</li></ul>
+      <div class="hist-t">Últimos 5 sinais emitidos</div>
+      <ul class="hist" id="history"><li class="none">Nenhum sinal emitido ainda.</li></ul>
+    </section>
+
+    <section class="card">
+      <h2>RSI (14)</h2>
+      <div class="rsi-head">
+        <div class="rsi-val" id="rsiVal">—</div>
+        <div class="mono" style="font-size:12px;color:var(--muted);text-align:right">Zonas<br>30 · 70</div>
+      </div>
+      <div class="gauge"><div class="mk" id="rsiMk" style="left:50%"></div></div>
+      <div class="gauge-scale"><span>0</span><span>30</span><span>70</span><span>100</span></div>
+      <svg id="spark" viewBox="0 0 200 50" preserveAspectRatio="none" aria-label="Histórico recente do RSI">
+        <line x1="0" x2="200" y1="15" y2="15" stroke="rgba(255,91,110,.45)" stroke-dasharray="3 3" stroke-width="1" vector-effect="non-scaling-stroke"/>
+        <line x1="0" x2="200" y1="35" y2="35" stroke="rgba(38,217,139,.45)" stroke-dasharray="3 3" stroke-width="1" vector-effect="non-scaling-stroke"/>
+        <polyline id="sparkLine" fill="none" stroke="#4c8dff" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
+      </svg>
+    </section>
+
+    <section class="card">
+      <h2>Médias, suporte e vela atual</h2>
+      <div class="grid2">
+        <div class="kv"><div class="k">EMA 9</div><div class="v l9" id="vE9">—</div></div>
+        <div class="kv"><div class="k">EMA 21</div><div class="v l21" id="vE21">—</div></div>
+        <div class="kv"><div class="k">EMA 200</div><div class="v l200" id="vE200">—</div></div>
+        <div class="kv"><div class="k">Vol. / média 20</div><div class="v" id="vR">—</div></div>
+        <div class="kv"><div class="k">Resistência (50)</div><div class="v res" id="vRes">—</div></div>
+        <div class="kv"><div class="k">Suporte (50)</div><div class="v sup" id="vSup">—</div></div>
+        <div class="kv"><div class="k">Abertura</div><div class="v" id="vO">—</div></div>
+        <div class="kv"><div class="k">Fechamento</div><div class="v" id="vC">—</div></div>
+        <div class="kv"><div class="k">Máxima</div><div class="v" id="vH">—</div></div>
+        <div class="kv"><div class="k">Mínima</div><div class="v" id="vL">—</div></div>
+        <div class="kv"><div class="k">Volume</div><div class="v" id="vV">—</div></div>
+      </div>
+    </section>
+  </aside>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+'use strict';
+
+/* =========================================================
+   Configuração
+   ========================================================= */
+const PRIMARY_TIMEOUT = 3000;   // se o 1º servidor demorar mais que isso, passa para o outro
+const SECOND_TIMEOUT  = 8000;
+const WS_OPEN_TIMEOUT = 3000;   // WebSocket que não abre em 3s -> tenta o outro host
+const POLL_AFTER = 2500;        // sem WebSocket após 2,5s -> atualiza por REST a cada 2s
+const POLL_EVERY = 2000;
+const STICKY = 60000;           // depois de uma falha, começa pelo servidor alternativo por 60s
+const HISTORY = 450;            // 250 velas avaliadas + 200 de aquecimento da EMA 200
+const EVAL_BARS = 250;          // janela do placar de assertividade
+const VIEW_BARS = 120;          // velas visíveis ao abrir o gráfico
+const MAX_CANDLES = 900;
+const SR_BARS = 50;             // janela de suporte/resistência
+const VOL_PERIOD = 20, VOL_SPIKE = 2;
+const CROSS_WINDOW = 5;         // o cruzamento 9x21 precisa ter ocorrido nas últimas 5 velas
+const WRAP_LOOKBACK = 4;        // velas observadas para detectar preço "enrolado" na EMA 200
+const RSI_BUY = [45, 65], RSI_SELL = [35, 55];
+const GAP_MIN = { '1m': 0.03, '5m': 0.05, '15m': 0.08, '1h': 0.15 };   // distância mínima EMA 9–21 (%) para não ser lateral
+const TF_THRESH = { '1m': 0.02, '5m': 0.04, '15m': 0.07, '1h': 0.12 }; // usado só no selo de tendência
+const TF_LABEL  = { '1m': '1 minuto', '5m': '5 minutos', '15m': '15 minutos', '1h': '1 hora' };
+const TFMS = { '1m': 60000, '5m': 300000, '15m': 900000, '1h': 3600000 };
+const QUOTES = ['USDT', 'USDC', 'FDUSD', 'BUSD', 'TUSD', 'USD', 'EUR', 'GBP', 'BRL', 'TRY', 'BTC', 'ETH', 'BNB'];
+const SOFT_GRACE = 1500;        // corretoras sem aviso de "vela fechada": considera fechada 1,5s depois do horário
+const invalidErr = m => { const e = new Error(m || 'invalid'); e.invalid = true; return e; };
+
+/* =========================================================
+   Corretoras. Cada adaptador converte para um formato único:
+   histórico -> [tempoMs, abertura, máxima, mínima, fechamento, volume, (fechamentoMs)]
+   WebSocket -> eventos { type:'kline' | 'ticker' | 'trade' }
+   "Hezilex" não tem API própria: usa os dados da Binance.
+   ========================================================= */
+const PLATFORMS = { binance: 'binance', hezilex: 'binance', bybit: 'bybit', okx: 'okx', kraken: 'kraken', coinbase: 'coinbase', bitfinex: 'bitfinex' };
+const PLAT_NAME = { binance: 'Binance', hezilex: 'Hezilex', bybit: 'Bybit', okx: 'OKX', kraken: 'Kraken', coinbase: 'Coinbase', bitfinex: 'Bitfinex' };
+const isPlat = k => Object.prototype.hasOwnProperty.call(PLATFORMS, k);
+
+const EXCHANGES = {
+  binance: {
+    name: 'Binance', canPoll: true,
+    rest: ['https://data-api.binance.vision', 'https://api.binance.com'],        // o primeiro é a fonte rápida
+    ws: ['wss://data-stream.binance.vision', 'wss://stream.binance.com:9443'],
+    native: (b, q) => b + q,
+    invalidStatus: [400],
+    histUrl: (h, s, tf, n) => h + '/api/v3/klines?symbol=' + s + '&interval=' + tf + '&limit=' + n,
+    parseHist: j => {
+      if (!Array.isArray(j)) throw new Error('resposta inesperada');
+      if (!j.length) throw invalidErr('sem dados');
+      return j.map(k => [k[0], k[1], k[2], k[3], k[4], k[5], k[6]]);
+    },
+    timeUrl: h => h + '/api/v3/time',
+    parseTime: j => j.serverTime,
+    tickerUrl: (h, s) => h + '/api/v3/ticker/24hr?symbol=' + s,
+    parseTicker: j => ({ type: 'ticker', pct: +j.priceChangePercent, high: +j.highPrice, low: +j.lowPrice, qv: +j.quoteVolume }),
+    wsUrl: (h, s, tf) => { const x = s.toLowerCase(); return h + '/stream?streams=' + x + '@kline_' + tf + '/' + x + '@ticker'; },
+    wsSubs: () => [],
+    wsParse: (raw, cx) => {
+      const m = JSON.parse(raw), d = m.data || m;
+      if (d.e === 'kline') {
+        const k = d.k;
+        return k.i === cx.tf ? [{ type: 'kline', t: k.t, o: k.o, h: k.h, l: k.l, c: k.c, v: k.v, x: !!k.x }] : [];
+      }
+      if (d.e === '24hrTicker') return [{ type: 'ticker', pct: +d.P, high: +d.h, low: +d.l, qv: +d.q }];
+      return [];
+    }
+  },
+
+  bybit: {
+    name: 'Bybit', canPoll: true,
+    rest: ['https://api.bybit.com', 'https://api.bytick.com'],
+    ws: ['wss://stream.bybit.com/v5/public/spot', 'wss://stream.bytick.com/v5/public/spot'],
+    iv: { '1m': '1', '5m': '5', '15m': '15', '1h': '60' },
+    native: (b, q) => b + q,
+    histUrl: (h, s, tf, n) => h + '/v5/market/kline?category=spot&symbol=' + s + '&interval=' + EXCHANGES.bybit.iv[tf] + '&limit=' + n,
+    parseHist: j => {
+      if (j.retCode !== 0) throw (j.retCode === 10001 ? invalidErr(j.retMsg) : new Error('Bybit ' + j.retCode + ' ' + j.retMsg));
+      const l = j.result && j.result.list;
+      if (!l || !l.length) throw invalidErr('sem dados');
+      return l.map(k => [+k[0], k[1], k[2], k[3], k[4], k[5]]).reverse();      // vem da mais nova para a mais antiga
+    },
+    wsUrl: h => h,
+    wsSubs: (s, tf) => [{ op: 'subscribe', args: ['kline.' + EXCHANGES.bybit.iv[tf] + '.' + s, 'tickers.' + s] }],
+    ping: { every: 20000, data: '{"op":"ping"}' },
+    wsParse: (raw, cx) => {
+      const m = JSON.parse(raw), out = [];
+      if (!m.topic || !m.data) return out;
+      if (m.topic.indexOf('kline.') === 0) {
+        for (const k of m.data) out.push({ type: 'kline', t: +k.start, o: k.open, h: k.high, l: k.low, c: k.close, v: k.volume, x: !!k.confirm });
+      } else if (m.topic.indexOf('tickers.') === 0) {
+        const tk = cx.tk = Object.assign(cx.tk || {}, m.data);
+        if (tk.price24hPcnt !== undefined && tk.highPrice24h !== undefined && tk.lowPrice24h !== undefined && tk.turnover24h !== undefined)
+          out.push({ type: 'ticker', pct: +tk.price24hPcnt * 100, high: +tk.highPrice24h, low: +tk.lowPrice24h, qv: +tk.turnover24h });
+      }
+      return out;
+    }
+  },
+
+  okx: {
+    name: 'OKX', canPoll: true, tickerRest: true,
+    rest: ['https://www.okx.com', 'https://aws.okx.com'],
+    ws: ['wss://ws.okx.com:8443/ws/v5/business', 'wss://wsaws.okx.com:8443/ws/v5/business'],
+    bar: { '1m': '1m', '5m': '5m', '15m': '15m', '1h': '1H' },
+    native: (b, q) => b + '-' + q,
+    histUrl: (h, s, tf, n) => h + '/api/v5/market/candles?instId=' + s + '&bar=' + EXCHANGES.okx.bar[tf] + '&limit=' + Math.min(n, 300),   // a OKX entrega no máximo 300 por chamada
+    parseHist: j => {
+      if (j.code !== '0') throw ((j.code === '51001' || j.code === '51000') ? invalidErr(j.msg) : new Error('OKX ' + j.code + ' ' + j.msg));
+      if (!j.data || !j.data.length) throw invalidErr('sem dados');
+      return j.data.map(k => [+k[0], k[1], k[2], k[3], k[4], k[5]]).reverse();
+    },
+    wsUrl: h => h,
+    wsSubs: (s, tf) => [{ op: 'subscribe', args: [{ channel: 'candle' + EXCHANGES.okx.bar[tf], instId: s }] }],
+    ping: { every: 20000, data: 'ping' },
+    wsParse: raw => {
+      if (raw === 'pong') return [];
+      const m = JSON.parse(raw);
+      if (!m.arg || !m.data || !/^candle/.test(m.arg.channel)) return [];
+      return m.data.map(k => ({ type: 'kline', t: +k[0], o: k[1], h: k[2], l: k[3], c: k[4], v: k[5], x: k[8] === '1' }));
+    },
+    // o canal de ticker fica em outro endpoint WebSocket; as estatísticas de 24h vêm por REST a cada 15s
+    tickerUrl: (h, s) => h + '/api/v5/market/ticker?instId=' + s,
+    parseTicker: j => {
+      const d = j.data && j.data[0];
+      if (!d) return null;
+      const last = +d.last, o = +d.open24h;
+      return { type: 'ticker', pct: o ? (last - o) / o * 100 : 0, high: +d.high24h, low: +d.low24h, qv: +d.volCcy24h };
+    }
+  },
+
+  kraken: {
+    name: 'Kraken', softClose: true,
+    rest: ['https://api.kraken.com'],
+    ws: ['wss://ws.kraken.com/v2'],
+    iv: { '1m': 1, '5m': 5, '15m': 15, '1h': 60 },
+    native: (b, q) => b + '/' + q,                      // formato do WebSocket v2; o REST usa XBT/XDG (convertido abaixo)
+    histUrl: (h, s, tf) => {
+      const fix = x => x === 'BTC' ? 'XBT' : x === 'DOGE' ? 'XDG' : x;
+      const p = s.split('/');
+      return h + '/0/public/OHLC?pair=' + fix(p[0]) + fix(p[1]) + '&interval=' + EXCHANGES.kraken.iv[tf];
+    },
+    parseHist: j => {
+      if (j.error && j.error.length) {
+        const e = j.error.join(' ');
+        throw (/Unknown asset pair/i.test(e) ? invalidErr(e) : new Error('Kraken ' + e));
+      }
+      const key = Object.keys(j.result || {}).filter(k => k !== 'last')[0];
+      const l = key && j.result[key];
+      if (!l || !l.length) throw invalidErr('sem dados');
+      return l.map(k => [k[0] * 1000, k[1], k[2], k[3], k[4], k[6]]);
+    },
+    wsUrl: h => h,
+    wsSubs: (s, tf) => [
+      { method: 'subscribe', params: { channel: 'ohlc', symbol: [s], interval: EXCHANGES.kraken.iv[tf] } },
+      { method: 'subscribe', params: { channel: 'ticker', symbol: [s] } }
+    ],
+    wsParse: raw => {
+      const m = JSON.parse(raw), out = [];
+      if (m.channel === 'ohlc' && m.data) {
+        for (const k of m.data) out.push({ type: 'kline', t: Date.parse(String(k.interval_begin).replace(/(\.\d{3})\d+/, '$1')), o: k.open, h: k.high, l: k.low, c: k.close, v: k.volume, x: false });
+      } else if (m.channel === 'ticker' && m.data && m.data[0]) {
+        const d = m.data[0];
+        out.push({ type: 'ticker', pct: +d.change_pct, high: +d.high, low: +d.low, qv: +d.volume * (+d.last) });
+      }
+      return out;
+    }
+  },
+
+  coinbase: {
+    name: 'Coinbase', softClose: true,
+    rest: ['https://api.exchange.coinbase.com'],
+    ws: ['wss://ws-feed.exchange.coinbase.com'],
+    native: (b, q) => b + '-' + q,
+    invalidStatus: [404],
+    histUrl: (h, s, tf) => h + '/products/' + s + '/candles?granularity=' + (TFMS[tf] / 1000),   // no máximo 300 velas por chamada
+    parseHist: j => {
+      if (!Array.isArray(j)) throw ((j && /NotFound/i.test(j.message || '')) ? invalidErr(j.message) : new Error('Coinbase ' + (j && j.message)));
+      if (!j.length) throw invalidErr('sem dados');
+      return j.map(k => [k[0] * 1000, k[3], k[2], k[1], k[4], k[5]]).reverse();   // [tempo, mínima, máxima, abertura, fechamento, volume]
+    },
+    wsUrl: h => h,
+    // a Coinbase não tem canal de velas: a vela atual é montada a partir dos negócios do canal "ticker"
+    wsSubs: s => [{ type: 'subscribe', product_ids: [s], channels: ['ticker', 'heartbeat'] }],
+    wsParse: (raw, cx) => {
+      const m = JSON.parse(raw);
+      if (m.type !== 'ticker' || !m.price) return [];
+      const p = +m.price, o = +m.open_24h, out = [];
+      out.push({ type: 'ticker', pct: o ? (p - o) / o * 100 : 0, high: +m.high_24h, low: +m.low_24h, qv: +m.volume_24h * p });
+      const id = +m.trade_id;
+      if (m.time && (cx.lastTrade == null || id > cx.lastTrade)) {
+        out.push({ type: 'trade', price: p, size: cx.lastTrade == null ? 0 : (+m.last_size || 0), t: Date.parse(String(m.time).replace(/(\.\d{3})\d+/, '$1')) });
+        cx.lastTrade = id;
+      }
+      return out;
+    }
+  },
+
+  bitfinex: {
+    name: 'Bitfinex', canPoll: true, softClose: true,
+    rest: ['https://api-pub.bitfinex.com'],
+    ws: ['wss://api-pub.bitfinex.com/ws/2'],
+    native: (b, q) => { if (q === 'USDT') q = 'UST'; return 't' + b + (b.length > 3 || q.length > 3 ? ':' : '') + q; },
+    histUrl: (h, s, tf, n) => h + '/v2/candles/trade:' + tf + ':' + s + '/hist?limit=' + n,
+    parseHist: j => {
+      if (!Array.isArray(j)) throw new Error('Bitfinex: resposta inesperada');
+      if (j[0] === 'error') throw ((j[1] === 10020 || j[1] === 10001) ? invalidErr(j[2]) : new Error('Bitfinex ' + j[2]));
+      if (!j.length) throw invalidErr('sem dados');
+      return j.map(k => [k[0], k[1], k[3], k[4], k[2], k[5]]).reverse();         // [tempo, abertura, FECHAMENTO, máxima, mínima, volume]
+    },
+    wsUrl: h => h,
+    wsSubs: (s, tf) => [
+      { event: 'subscribe', channel: 'candles', key: 'trade:' + tf + ':' + s },
+      { event: 'subscribe', channel: 'ticker', symbol: s }
+    ],
+    wsParse: (raw, cx) => {
+      const m = JSON.parse(raw);
+      cx.ch = cx.ch || {};
+      if (!Array.isArray(m)) { if (m.event === 'subscribed') cx.ch[m.chanId] = m.channel; return []; }
+      const kind = cx.ch[m[0]], d = m[1];
+      if (!kind || !Array.isArray(d)) return [];                                   // "hb" = heartbeat
+      if (kind === 'candles') return (Array.isArray(d[0]) ? d : [d]).map(k => ({ type: 'kline', t: k[0], o: k[1], h: k[3], l: k[4], c: k[2], v: k[5], x: false }));
+      if (kind === 'ticker') return [{ type: 'ticker', pct: d[5] * 100, high: d[8], low: d[9], qv: d[7] * d[6] }];
+      return [];
+    }
+  }
+};
+
+const $ = id => document.getElementById(id);
+const nfCache = {};
+const nf = d => nfCache[d] || (nfCache[d] = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d }));
+const nfC = new Intl.NumberFormat('pt-BR', { notation: 'compact', maximumFractionDigits: 2 });
+
+const state = {
+  platform: 'binance', symbol: 'BTCUSDT', tf: '1m', dec: 2,
+  candles: [], gen: 0, ws: null, hostIdx: 0,
+  retry: 0, retryTimer: 0, mirrorUntil: 0,
+  polling: false, pollTimer: 0, pollKick: 0, tkTimer: 0, timeOffset: 0,
+  ticker: null, hover: null, resetView: true, lastMsg: 0,
+  good: null, armed: false, sound: false, hist: []
+};
+const fmt = v => nf(state.dec).format(v);
+const f1 = v => nf(1).format(v);
+const f2 = v => nf(2).format(v);
+const sgn = v => (v >= 0 ? '+' : '') + f2(v) + '%';
+const decFor = p => p >= 1000 ? 2 : p >= 10 ? 3 : p >= 1 ? 4 : p >= 0.1 ? 5 : p >= 0.01 ? 6 : p >= 0.001 ? 7 : 8;
+const serverNow = () => Date.now() + state.timeOffset;
+const hms = ms => new Date(ms).toLocaleTimeString('pt-BR', { hour12: false });
+const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+
+function splitPair(sym) {
+  for (const q of QUOTES) if (sym.endsWith(q) && sym.length - q.length >= 2) return [sym.slice(0, -q.length), q];
+  return [sym, ''];
+}
+const pretty = sym => { const [b, q] = splitPair(sym); return q ? b + '/' + q : sym; };
+function normalizeSymbol(raw) {
+  let s = String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (s.length < 2) return '';
+  if (!splitPair(s)[1]) s += 'USDT';      // "xrp" -> XRPUSDT
+  return s;
+}
+
+try {
+  const s = JSON.parse(localStorage.getItem('tc_sel') || 'null');
+  if (s && /^[A-Z0-9]{5,20}$/.test(s.symbol || '') && TF_THRESH[s.tf]) { state.symbol = s.symbol; state.tf = s.tf; }
+  if (s && isPlat(s.platform)) state.platform = s.platform;
+  state.sound = localStorage.getItem('tc_snd') === '1';
+  const h = JSON.parse(localStorage.getItem('tc_hist') || '[]');
+  if (Array.isArray(h)) state.hist = h.filter(x => x && typeof x.ts === 'number' && (x.dir === 'buy' || x.dir === 'sell')).slice(0, 5);
+} catch (_) {}
+
+/* Escreve no DOM só quando o valor mudou (evita trabalho inútil) */
+const cache = new Map();
+function setText(id, text) { if (cache.get(id) === text) return; cache.set(id, text); $(id).textContent = text; }
+function setHTML(id, html) { const k = id + '#h'; if (cache.get(k) === html) return; cache.set(k, html); $(id).innerHTML = html; }
+function setClass(id, cls) { const k = id + '#c'; if (cache.get(k) === cls) return; cache.set(k, cls); $(id).className = cls; }
+
+let toastTimer = 0;
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 4500);
+}
+
+/* =========================================================
+   Gráfico
+   ========================================================= */
+if (typeof LightweightCharts === 'undefined') {
+  $('overlay').textContent = 'Não foi possível carregar a biblioteca Lightweight Charts (CDN). Verifique sua conexão e recarregue a página.';
+  return;
+}
+
+const chartEl = $('chart');
+const chart = LightweightCharts.createChart(chartEl, {
+  width: chartEl.clientWidth || 600, height: chartEl.clientHeight || 400,
+  layout: { background: { type: 'solid', color: '#0b0e14' }, textColor: '#8b95a7', fontFamily: 'Inter, system-ui, sans-serif', fontSize: 12 },
+  grid: { vertLines: { color: '#131925' }, horzLines: { color: '#131925' } },
+  crosshair: { mode: LightweightCharts.CrosshairMode.Normal,
+    vertLine: { color: '#3a4560', labelBackgroundColor: '#1a2132' }, horzLine: { color: '#3a4560', labelBackgroundColor: '#1a2132' } },
+  rightPriceScale: { borderColor: '#1e2533', scaleMargins: { top: 0.1, bottom: 0.22 } },
+  timeScale: { borderColor: '#1e2533', timeVisible: true, secondsVisible: false, rightOffset: 6 },
+  handleScroll: { vertTouchDrag: false },   // permite rolar a página com o dedo no celular
+  localization: { priceFormatter: v => fmt(v) }
+});
+
+const UP = '#26d98b', DOWN = '#ff5b6e';
+const lineOpts = (color, w) => ({ color, lineWidth: w, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
+const candleSeries = chart.addCandlestickSeries({ upColor: UP, downColor: DOWN, borderVisible: false, wickUpColor: UP, wickDownColor: DOWN });
+const ema9S   = chart.addLineSeries(lineOpts('#f0b90b', 2));
+const ema21S  = chart.addLineSeries(lineOpts('#4c8dff', 2));
+const ema200S = chart.addLineSeries(lineOpts('#f4f6fb', 3));   // mais espessa, branca
+const volS = chart.addHistogramSeries({ priceFormat: { type: 'volume' }, priceScaleId: 'vol', lastValueVisible: false, priceLineVisible: false });
+chart.priceScale('vol').applyOptions({ scaleMargins: { top: 0.84, bottom: 0 } });
+
+function applyPrecision() {
+  const pf = { type: 'price', precision: state.dec, minMove: Math.pow(10, -state.dec) };
+  [candleSeries, ema9S, ema21S, ema200S].forEach(s => s.applyOptions({ priceFormat: pf }));
+}
+applyPrecision();
+
+/* Linhas de suporte e resistência (últimas 50 velas) */
+let srRes = null, srSup = null, srKey = '';
+function updateSR(hi, lo) {
+  const key = hi + '|' + lo;
+  if (key === srKey) return;
+  srKey = key;
+  if (!srRes) {
+    const base = { lineWidth: 1, lineStyle: LightweightCharts.LineStyle.Dashed, axisLabelVisible: true };
+    srRes = candleSeries.createPriceLine(Object.assign({ price: hi, color: DOWN, title: 'Resistência' }, base));
+    srSup = candleSeries.createPriceLine(Object.assign({ price: lo, color: UP, title: 'Suporte' }, base));
+  } else {
+    srRes.applyOptions({ price: hi });
+    srSup.applyOptions({ price: lo });
+  }
+}
+function clearSR() {
+  if (srRes) { candleSeries.removePriceLine(srRes); candleSeries.removePriceLine(srSup); }
+  srRes = srSup = null; srKey = '';
+}
+
+new ResizeObserver(entries => {
+  const r = entries[0].contentRect;
+  if (r.width > 0 && r.height > 0) chart.resize(Math.floor(r.width), Math.floor(r.height));
+}).observe(chartEl);
+
+chart.subscribeCrosshairMove(p => {
+  const d = p.time ? p.seriesData.get(candleSeries) : null;
+  state.hover = d ? { open: d.open, high: d.high, low: d.low, close: d.close } : null;
+  renderLegend();
+});
+
+/* O gráfico exibe UTC; deslocamos para o fuso local (deslocamento único, evita datas fora de ordem em horário de verão) */
+const TZ_SHIFT = -new Date().getTimezoneOffset() * 60;
+const mkCandle = (t, o, h, l, c, v) => ({ t, time: Math.floor(t / 1000) + TZ_SHIFT, open: +o, high: +h, low: +l, close: +c, volume: +v, final: false });
+
+/* =========================================================
+   Indicadores
+   ========================================================= */
+function ema(values, period) {
+  const out = new Array(values.length).fill(null);
+  if (values.length < period) return out;
+  const k = 2 / (period + 1);
+  let sum = 0;
+  for (let i = 0; i < period; i++) sum += values[i];
+  let prev = sum / period;
+  out[period - 1] = prev;
+  for (let i = period; i < values.length; i++) { prev = values[i] * k + prev * (1 - k); out[i] = prev; }
+  return out;
+}
+
+function rsi(values, period) {          // RSI de Wilder
+  const out = new Array(values.length).fill(null);
+  if (values.length <= period) return out;
+  const calc = (ag, al) => al === 0 ? (ag === 0 ? 50 : 100) : 100 - 100 / (1 + ag / al);
+  let g = 0, l = 0;
+  for (let i = 1; i <= period; i++) { const d = values[i] - values[i - 1]; if (d >= 0) g += d; else l -= d; }
+  let ag = g / period, al = l / period;
+  out[period] = calc(ag, al);
+  for (let i = period + 1; i < values.length; i++) {
+    const d = values[i] - values[i - 1];
+    ag = (ag * (period - 1) + (d > 0 ? d : 0)) / period;
+    al = (al * (period - 1) + (d < 0 ? -d : 0)) / period;
+    out[i] = calc(ag, al);
+  }
+  return out;
+}
+
+function volumeInfo(c) {                 // volume da vela em formação vs. média das 20 anteriores (só informativo)
+  const n = c.length;
+  if (n < 8) return null;
+  const avgOf = end => {
+    const start = Math.max(0, end - VOL_PERIOD); let s = 0;
+    for (let j = start; j < end; j++) s += c[j].volume;
+    return s / (end - start);
+  };
+  const avgCur = avgOf(n - 1), avgPrev = avgOf(n - 2);
+  return {
+    avg: avgCur,
+    cur: avgCur > 0 ? c[n - 1].volume / avgCur : 0,
+    prev: avgPrev > 0 ? c[n - 2].volume / avgPrev : 0
+  };
+}
+
+/* =========================================================
+   Estratégia: sinais avaliados SEMPRE na vela já fechada
+   (um sinal não aparece nem some no meio da vela)
+   ========================================================= */
+function buildScanData(c, e9, e21, e200, r) {
+  const n = c.length;
+  const pre = new Float64Array(n + 1);
+  for (let i = 0; i < n; i++) pre[i + 1] = pre[i] + c[i].volume;
+  const cross = new Array(n).fill(null), lastX = new Array(n).fill(-1);
+  let lx = -1;
+  for (let i = 0; i < n; i++) {
+    if (i > 0 && e9[i] != null && e21[i] != null && e9[i - 1] != null && e21[i - 1] != null) {
+      const s0 = e9[i - 1] - e21[i - 1] >= 0, s1 = e9[i] - e21[i] >= 0;
+      if (s0 !== s1) { cross[i] = s1 ? 'up' : 'down'; lx = i; }
+    }
+    lastX[i] = lx;
+  }
+  return { c, e9, e21, e200, r, pre, cross, lastX, minGap: GAP_MIN[state.tf] };
+}
+
+/* Avalia uma direção na vela i. Retorna null se faltarem dados. */
+function evalDir(S, i, dir) {
+  const k = S.c[i], m = S.e200[i], a = S.e9[i], b = S.e21[i], rs = S.r[i];
+  if (m == null || a == null || b == null || rs == null || i < VOL_PERIOD) return null;
+  const buy = dir === 'buy', want = buy ? 'up' : 'down';
+  const pa = S.e9[i - 1], pb = S.e21[i - 1];
+  const gap = (a - b) / b * 100;
+  const pgap = (pa != null && pb != null) ? (pa - pb) / pb * 100 : null;
+  const g = buy ? gap : -gap, pg = pgap == null ? null : (buy ? pgap : -pgap);
+  const avg = (S.pre[i] - S.pre[i - VOL_PERIOD]) / VOL_PERIOD;
+  const vr = avg > 0 ? k.volume / avg : 0;
+  const lx = S.lastX[i], xt = lx >= 0 ? S.cross[lx] : null, age = lx >= 0 ? i - lx : null;
+  const rlo = buy ? RSI_BUY[0] : RSI_SELL[0], rhi = buy ? RSI_BUY[1] : RSI_SELL[1];
+
+  // 4 confirmações obrigatórias
+  const okMacro = buy ? k.close > m : k.close < m;
+  const okCross = xt === want && age <= CROSS_WINDOW;
+  const okRsi = rs >= rlo && rs <= rhi;
+  const okVol = vr > 1;
+
+  // filtros que bloqueiam o sinal
+  const okLat = g >= S.minGap && (pg == null || g >= pg);          // EMA 9 afastada da 21 e não encolhendo
+  const touch = k.low <= m && m <= k.high;                          // vela encostando/atravessando a EMA 200
+  let flip = false;                                                 // preço trocou de lado da EMA 200 há pouco
+  for (let j = Math.max(0, i - WRAP_LOOKBACK); j < i; j++) {
+    const mj = S.e200[j];
+    if (mj != null && (S.c[j].close > mj) !== (k.close > m)) { flip = true; break; }
+  }
+  const okWrap = !touch && !flip;
+
+  const score = (okMacro + okCross + okRsi + okVol) * 25;
+  return { dir, i, m, a, b, rs, rlo, rhi, g, pg, vr, xt, age, want, okMacro, okCross, okRsi, okVol, okLat, touch, flip, okWrap,
+           minGap: S.minGap, score, valid: score === 100 && okLat && okWrap };
+}
+
+function runScan(c, e9, e21, e200, r, ci) {
+  const S = buildScanData(c, e9, e21, e200, r);
+  const sigs = [];
+  for (let i = VOL_PERIOD + 1; i <= ci; i++) {
+    const B = evalDir(S, i, 'buy');
+    if (!B) continue;
+    if (B.valid) { sigs.push({ i, dir: 'buy', price: c[i].close }); continue; }
+    const Sl = evalDir(S, i, 'sell');
+    if (Sl && Sl.valid) sigs.push({ i, dir: 'sell', price: c[i].close });
+  }
+  // placar: cada sinal é avaliado pelo fechamento da vela seguinte (expiração de 1 vela)
+  let f0 = VOL_PERIOD + 1;
+  while (f0 < ci && e200[f0] == null) f0++;
+  const from = Math.max(f0, ci - EVAL_BARS + 1), evalN = ci - from + 1;   // velas realmente avaliáveis (EMA 200 pronta)
+  const st ={ n: 0, w: 0, bn: 0, bw: 0, sn: 0, sw: 0, pending: 0 };
+  for (const s of sigs) {
+    if (s.i < from) continue;
+    if (s.i >= ci) { st.pending++; continue; }
+    const win = s.dir === 'buy' ? c[s.i + 1].close > s.price : c[s.i + 1].close < s.price;
+    st.n++; if (win) st.w++;
+    if (s.dir === 'buy') { st.bn++; if (win) st.bw++; } else { st.sn++; if (win) st.sw++; }
+  }
+  const markers = sigs.map(s => s.dir === 'buy'
+    ? { time: c[s.i].time, position: 'belowBar', color: UP, shape: 'arrowUp', text: 'CALL' }
+    : { time: c[s.i].time, position: 'aboveBar', color: DOWN, shape: 'arrowDown', text: 'PUT' });
+  // estado da última vela fechada
+  let cur = null;
+  const B = evalDir(S, ci, 'buy'), Sl = evalDir(S, ci, 'sell');
+  if (B && Sl) {
+    const pick = B.valid ? B : Sl.valid ? Sl : B.score !== Sl.score ? (B.score > Sl.score ? B : Sl) : (B.okMacro ? B : Sl);
+    cur = { pick, lx: S.lastX[ci], xt: S.lastX[ci] >= 0 ? S.cross[S.lastX[ci]] : null };
+  }
+  return { sigs, st, markers, cur, ci, t: c[ci].t, evalN };
+}
+
+/* =========================================================
+   Alertas: bipe (Web Audio API) + borda piscando
+   ========================================================= */
+let actx = null;
+function ensureAudio() {
+  if (!actx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    try { actx = new AC(); } catch (_) { return null; }
+  }
+  if (actx.state === 'suspended') actx.resume().catch(() => {});
+  return actx;
+}
+function beep(freqs) {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  let t = ctx.currentTime + 0.03;
+  for (const f of freqs) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine'; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.11, t + 0.03);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t); o.stop(t + 0.27);
+    t += 0.2;
+  }
+}
+const SND = {
+  buy:  [660, 880, 1100],   // sinal confirmado de compra
+  sell: [880, 660, 440],    // sinal confirmado de venda
+  up:   [700, 940],         // cruzamento de alta
+  down: [700, 520],         // cruzamento de baixa
+  vol:  [760],              // pico de volume
+  test: [880]
+};
+
+let flashTimer = 0, lastBeep = 0;
+function flashAlerts(color) {
+  const el = $('alertsCard');
+  el.style.setProperty('--fc', color);
+  el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+  clearTimeout(flashTimer); flashTimer = setTimeout(() => el.classList.remove('flash'), 3800);
+}
+
+const fired = new Set();
+function notify(fresh) {
+  const order = { sig: 0, x: 1, v: 2 };
+  fresh.sort((a, b) => order[a.group] - order[b.group]);
+  const top = fresh[0];
+  flashAlerts(top.color);
+  if (state.sound && Date.now() - lastBeep > 2000) { lastBeep = Date.now(); beep(SND[top.snd]); }
+}
+
+function setSound(on, fromUser) {
+  state.sound = on;
+  $('soundBtn').setAttribute('aria-checked', on ? 'true' : 'false');
+  try { localStorage.setItem('tc_snd', on ? '1' : '0'); } catch (_) {}
+  if (on && fromUser) beep(SND.test);          // o clique é o gesto que libera o áudio no navegador
+}
+$('soundBtn').addEventListener('click', () => setSound(!state.sound, true));
+const primeAudio = () => {
+  if (state.sound) ensureAudio();
+  window.removeEventListener('pointerdown', primeAudio);
+  window.removeEventListener('keydown', primeAudio);
+};
+window.addEventListener('pointerdown', primeAudio);
+window.addEventListener('keydown', primeAudio);
+setSound(state.sound, false);
+
+/* Histórico dos 5 últimos sinais emitidos */
+function renderHistory() {
+  setHTML('history', state.hist.length
+    ? state.hist.map(h => '<li class="' + (h.dir === 'buy' ? 'up' : 'down') + '"><span class="hm mono">' + esc(hms(h.ts)) + '</span><span class="hs">' + esc(h.sym) + '</span><span class="hd">' + (h.dir === 'buy' ? '▲ CALL' : '▼ PUT') + '</span><span class="hp mono">' + esc(h.price) + '</span></li>').join('')
+    : '<li class="none">Nenhum sinal emitido ainda.</li>');
+}
+function addHistory(dir, price) {
+  state.hist.unshift({ ts: Date.now(), sym: pretty(state.symbol) + ' ' + state.tf, dir, price: fmt(price) });
+  state.hist = state.hist.slice(0, 5);
+  try { localStorage.setItem('tc_hist', JSON.stringify(state.hist)); } catch (_) {}
+  renderHistory();
+}
+
+/* =========================================================
+   Renderização (agrupada em requestAnimationFrame)
+   ========================================================= */
+let rafId = 0, needFull = false, scanKey = '', scanVer = 0, scan = null;
+
+function schedule(full) {
+  if (full) needFull = true;
+  if (!rafId) rafId = requestAnimationFrame(render);
+}
+
+const volColor = c => c.close >= c.open ? 'rgba(38,217,139,.40)' : 'rgba(255,91,110,.40)';
+const pts = (c, arr) => { const o = []; for (let i = 0; i < c.length; i++) if (arr[i] != null) o.push({ time: c[i].time, value: arr[i] }); return o; };
+
+function render() {
+  rafId = 0;
+  const c = state.candles;
+  if (!c.length) return;
+  try { draw(c); } catch (e) { console.error(e); }
+}
+
+function draw(c) {
+  const n = c.length, last = c[n - 1];
+  const closes = c.map(x => x.close);
+  const e9 = ema(closes, 9), e21 = ema(closes, 21), e200 = ema(closes, 200), r = rsi(closes, 14);
+
+  if (needFull) {
+    needFull = false; scanVer++;
+    const nd = decFor(last.close);
+    if (nd !== state.dec) { state.dec = nd; applyPrecision(); }
+    candleSeries.setData(c.map(x => ({ time: x.time, open: x.open, high: x.high, low: x.low, close: x.close })));
+    volS.setData(c.map(x => ({ time: x.time, value: x.volume, color: volColor(x) })));
+    ema9S.setData(pts(c, e9));
+    ema21S.setData(pts(c, e21));
+    ema200S.setData(pts(c, e200));
+    if (state.resetView) {
+      chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, n - VIEW_BARS) - 0.5, to: n + 5 });
+      state.resetView = false;
+    }
+  } else {
+    candleSeries.update({ time: last.time, open: last.open, high: last.high, low: last.low, close: last.close });
+    volS.update({ time: last.time, value: last.volume, color: volColor(last) });
+    if (e9[n - 1] != null) ema9S.update({ time: last.time, value: e9[n - 1] });
+    if (e21[n - 1] != null) ema21S.update({ time: last.time, value: e21[n - 1] });
+    if (e200[n - 1] != null) ema200S.update({ time: last.time, value: e200[n - 1] });
+  }
+
+  /* suporte / resistência das últimas 50 velas */
+  let hi = -Infinity, lo = Infinity;
+  for (let i = Math.max(0, n - SR_BARS); i < n; i++) { if (c[i].high > hi) hi = c[i].high; if (c[i].low < lo) lo = c[i].low; }
+  updateSR(hi, lo);
+
+  /* varredura de sinais: só recalcula quando uma nova vela fecha */
+  const ci = last.final ? n - 1 : n - 2;
+  if (ci >= 1) {
+    const key = state.symbol + '|' + state.tf + '|' + c[ci].t + '|' + scanVer;
+    if (key !== scanKey) {
+      scanKey = key;
+      scan = runScan(c, e9, e21, e200, r, ci);
+      candleSeries.setMarkers(scan.markers);
+    }
+  } else scan = null;
+
+  updateHeader(last);
+  renderLegend();
+  updatePanels(c, e9, e21, e200, r, hi, lo, scan);
+}
+
+/* ---------- Cabeçalho ---------- */
+let prevPrice = null, flashPriceTimer = 0;
+function updateHeader(last) {
+  const p = last.close, el = $('price');
+  setText('price', fmt(p));
+  if (prevPrice != null && p !== prevPrice) {
+    el.classList.remove('flash-up', 'flash-down');
+    void el.offsetWidth;
+    el.classList.add(p > prevPrice ? 'flash-up' : 'flash-down');
+    clearTimeout(flashPriceTimer);
+    flashPriceTimer = setTimeout(() => el.classList.remove('flash-up', 'flash-down'), 350);
+  }
+  prevPrice = p;
+  document.title = fmt(p) + ' · ' + pretty(state.symbol) + ' · ' + (state.platform === 'hezilex' ? 'Modo Hezilex' : 'Terminal Cripto');
+
+  const t = state.ticker;
+  if (t) {
+    setText('chg', '24h ' + sgn(t.pct));
+    $('chg').style.color = t.pct >= 0 ? 'var(--up)' : 'var(--down)';
+    setHTML('hl', 'Máx <b>' + fmt(t.high) + '</b> · Mín <b>' + fmt(t.low) + '</b> · Vol <b>' + nfC.format(t.qv) + '</b> ' + (splitPair(state.symbol)[1] || ''));
+  }
+}
+
+/* ---------- Legenda do gráfico ---------- */
+function renderLegend() {
+  const c = state.candles;
+  const d = state.hover || (c.length ? c[c.length - 1] : null);
+  const name = pretty(state.symbol);
+  const tags = '<span class="tfp">' + state.tf + '</span>' + (state.platform === 'hezilex' ? '<span class="tfp hzt">Hezilex · dados Binance</span>' : '<span class="tfp">' + exch().name + '</span>');
+  if (!d) { setHTML('legend', '<b>' + name + '</b>' + tags); return; }
+  const cls = d.close >= d.open ? 'k-up' : 'k-down';
+  const chg = d.open ? (d.close - d.open) / d.open * 100 : 0;
+  setHTML('legend',
+    '<b>' + name + '</b>' + tags +
+    '<span>A <em class="' + cls + '">' + fmt(d.open) + '</em></span>' +
+    '<span>M <em class="' + cls + '">' + fmt(d.high) + '</em></span>' +
+    '<span>m <em class="' + cls + '">' + fmt(d.low) + '</em></span>' +
+    '<span>F <em class="' + cls + '">' + fmt(d.close) + '</em></span>' +
+    '<em class="' + cls + '">' + sgn(chg) + '</em>' +
+    '<span class="l9">● EMA 9</span><span class="l21">● EMA 21</span><span class="l200">● EMA 200</span>');
+}
+
+/* ---------- Painéis laterais ---------- */
+function checksHTML(ev) {
+  const buy = ev.dir === 'buy';
+  const crossDetail = ev.xt == null ? 'nenhum cruzamento nas velas carregadas'
+    : ev.xt !== ev.want ? 'o último cruzamento foi de ' + (ev.xt === 'up' ? 'alta' : 'baixa')
+    : (ev.age === 0 ? 'cruzou nesta vela' : 'cruzou há ' + ev.age + (ev.age === 1 ? ' vela' : ' velas')) + (ev.age > CROSS_WINDOW ? ' (janela de ' + CROSS_WINDOW + ')' : '');
+  const items = [
+    { name: buy ? 'Preço acima da EMA 200' : 'Preço abaixo da EMA 200', ok: ev.okMacro, detail: 'EMA 200 em ' + fmt(ev.m) },
+    { name: 'EMA 9 cruzou a EMA 21 (' + (buy ? 'alta' : 'baixa') + ')', ok: ev.okCross, detail: crossDetail },
+    { name: 'RSI entre ' + ev.rlo + ' e ' + ev.rhi, ok: ev.okRsi, detail: 'RSI em ' + f1(ev.rs) },
+    { name: 'Volume maior que a média de 20', ok: ev.okVol, detail: f1(ev.vr) + '× a média' }
+  ];
+  const filters = [
+    { name: 'Anti-lateralização (EMA 9 afastada da 21)', ok: ev.okLat,
+      detail: 'distância ' + f2(ev.g) + '% (mínimo ' + f2(ev.minGap) + '%)' + (ev.g >= ev.minGap && !ev.okLat ? ' · encolhendo' : '') },
+    { name: 'Preço livre da EMA 200', ok: ev.okWrap,
+      detail: ev.touch ? 'a vela toca a EMA 200' : ev.flip ? 'preço trocou de lado nas últimas ' + WRAP_LOOKBACK + ' velas' : 'sem enrolação' }
+  ];
+  const li = x => '<li class="' + (x.ok ? 'ok' : 'no') + '"><span class="ck" aria-label="' + (x.ok ? 'atendido' : 'não atendido') + '">' + (x.ok ? '[✔]' : '[✖]') + '</span><span class="nm">' + x.name + '<small>' + x.detail + '</small></span></li>';
+  return items.map(li).join('') + '<li class="sep">Filtros de bloqueio</li>' + filters.map(li).join('');
+}
+
+function updateBanner(ci, c) {
+  const cur = scan && scan.cur;
+  let cls = 'wait', title = 'AGUARDANDO CONFLUÊNCIA', sub = 'Calculando indicadores…', trig = '—', trigT = 'sem sinal confirmado', score = 0;
+  if (cur) {
+    const ev = cur.pick, buy = ev.dir === 'buy', word = buy ? 'COMPRA' : 'VENDA';
+    const nOk = ev.score / 25;
+    score = ev.score;
+    if (ev.valid) {
+      cls = buy ? 'buy' : 'sell';
+      title = buy ? 'COMPRA CONFIRMADA (CALL)' : 'VENDA CONFIRMADA (PUT)';
+      sub = '4 de 4 critérios e filtros liberados · entrada na vela atual, expirando no fechamento dela';
+      trig = fmt(c[ci].close);
+      trigT = 'fechamento das ' + hms(c[ci].t + TFMS[state.tf]);
+    } else {
+      const miss = [];
+      if (!ev.okMacro) miss.push(buy ? 'preço abaixo da EMA 200' : 'preço acima da EMA 200');
+      if (!ev.okCross) miss.push('sem cruzamento 9x21 recente');
+      if (!ev.okRsi) miss.push('RSI fora de ' + ev.rlo + '–' + ev.rhi);
+      if (!ev.okVol) miss.push('volume abaixo da média');
+      let why = '';
+      if (nOk === 4 && !ev.okLat) why = 'Bloqueado: mercado lateral (EMA 9 e 21 muito próximas).';
+      else if (nOk === 4 && !ev.okWrap) why = 'Bloqueado: preço enrolado na EMA 200.';
+      else if (nOk < 4) why = 'Faltam: ' + miss.join(', ') + '.';
+      sub = 'Viés de ' + word.toLowerCase() + ': ' + nOk + ' de 4 critérios (' + ev.score + '%). ' + why;
+    }
+  }
+  setClass('banner', 'banner ' + cls);
+  setText('bTitle', title);
+  setText('bSub', sub);
+  setText('bTrig', trig);
+  setText('bTrigT', trigT);
+  $('bFill').style.width = score + '%';
+  setClass('bFill', 'fill ' + (cls === 'wait' ? '' : cls));
+  $('bBar').setAttribute('aria-valuenow', score);
+}
+
+function updateAccuracy() {
+  const st = scan && scan.st;
+  if (!st) { setText('accPct', '—'); setText('accSub', 'Calculando…'); return; }
+  if (!st.n) {
+    setText('accPct', '—'); $('accFill').style.width = '0%';
+    setText('accSub', 'Nenhum sinal fechado nas últimas ' + scan.evalN + ' velas com estes filtros (' + st.pending + ' em andamento).');
+    return;
+  }
+  const pct = Math.round(st.w / st.n * 100);
+  setText('accPct', pct + '%');
+  $('accFill').style.width = pct + '%';
+  setClass('accFill', 'fill ' + (pct >= 55 ? 'good' : pct >= 45 ? 'mid' : 'bad'));
+  $('accBar').setAttribute('aria-valuenow', pct);
+  setText('accSub', st.w + ' de ' + st.n + ' sinais fecharam a favor nas últimas ' + scan.evalN + ' velas · CALL ' + st.bw + '/' + st.bn + ' · PUT ' + st.sw + '/' + st.sn +
+    (scan.evalN < EVAL_BARS ? ' · esta corretora entrega menos histórico' : '') +
+    (st.n < 20 ? ' · amostra pequena, pouco confiável' : '') + '. Cada sinal vale pelo fechamento da vela seguinte; empate conta como perda; sem spread, payout ou atraso.');
+}
+
+function updatePanels(c, e9, e21, e200, r, hi, lo, scan) {
+  const n = c.length, i = n - 1, last = c[i], price = last.close;
+  const a = e9[i], b = e21[i], m = e200[i], rs = r[i];
+  const ready = a != null && b != null;
+  const th = TF_THRESH[state.tf];
+  const diffPct = ready ? (a - b) / b * 100 : 0;
+  const trend = !ready ? 'side' : diffPct > th ? 'up' : diffPct < -th ? 'down' : 'side';
+  const ci = last.final ? n - 1 : n - 2;
+
+  setText('readTf', TF_LABEL[state.tf]);
+
+  /* Tendência */
+  setText('trendBadge', ready ? { up: '▲ ALTA', down: '▼ BAIXA', side: '↔ LATERALIZADA' }[trend] : 'Calculando…');
+  setClass('trendBadge', 'badge ' + trend);
+  let tDesc;
+  if (!ready) tDesc = 'São necessárias pelo menos 21 velas para calcular as médias.';
+  else if (trend === 'up') tDesc = 'A EMA 9 está ' + f2(Math.abs(diffPct)) + '% acima da EMA 21, sinal de força compradora no curto prazo. ' +
+    (price >= a ? 'O preço está acima das duas médias.' : price >= b ? 'O preço recuou abaixo da EMA 9, mas segue acima da EMA 21.' : 'Atenção: o preço está abaixo das duas médias.');
+  else if (trend === 'down') tDesc = 'A EMA 9 está ' + f2(Math.abs(diffPct)) + '% abaixo da EMA 21, sinal de pressão vendedora no curto prazo. ' +
+    (price <= a ? 'O preço está abaixo das duas médias.' : price <= b ? 'O preço subiu acima da EMA 9, mas segue abaixo da EMA 21.' : 'Atenção: o preço está acima das duas médias.');
+  else tDesc = 'As médias estão muito próximas (' + f2(Math.abs(diffPct)) + '% de distância), sem direção definida. Mercado andando de lado.';
+  if (m != null) tDesc += ' Tendência principal: preço ' + (price > m ? 'acima' : 'abaixo') + ' da EMA 200.';
+  setText('trendText', tDesc);
+
+  /* RSI */
+  let rState = 'neutral', rLabel = 'Calculando…', rDesc = 'São necessárias pelo menos 15 velas.';
+  if (rs != null) {
+    if (rs > 70) { rState = 'over'; rLabel = 'SOBRECOMPRADO'; rDesc = 'RSI acima de 70: o preço subiu rápido demais e há maior risco de correção ou realização de lucros.'; }
+    else if (rs < 30) { rState = 'under'; rLabel = 'SOBREVENDIDO'; rDesc = 'RSI abaixo de 30: a queda foi intensa e pode haver repique, embora não seja garantia de reversão.'; }
+    else { rLabel = 'NEUTRO'; rDesc = rs >= 50 ? 'RSI entre 50 e 70: força compradora moderada, sem excesso.' : 'RSI entre 30 e 50: força vendedora moderada, sem excesso.'; }
+  }
+  setText('rsiBadge', rLabel);
+  setClass('rsiBadge', 'badge ' + rState);
+  setText('rsiText', rDesc);
+
+  setText('rsiVal', rs != null ? f1(rs) : '—');
+  $('rsiVal').style.color = rs == null ? '' : rs > 70 ? 'var(--down)' : rs < 30 ? 'var(--up)' : '';
+  $('rsiMk').style.left = (rs != null ? Math.min(100, Math.max(0, rs)) : 50) + '%';
+  const rr = r.filter(v => v != null).slice(-60);
+  if (rr.length > 1) {
+    $('sparkLine').setAttribute('points', rr.map((v, k) => (k / (rr.length - 1) * 200).toFixed(1) + ',' + (50 * (1 - v / 100)).toFixed(1)).join(' '));
+  }
+
+  /* Critérios, banner e placar (vela fechada) */
+  const cur = scan && scan.cur;
+  if (cur) {
+    const ev = cur.pick;
+    setText('checksTitle', 'Vela fechada às ' + hms(c[ci].t + TFMS[state.tf]));
+    setText('checksDir', 'Setup de ' + (ev.dir === 'buy' ? 'COMPRA' : 'VENDA') + ' · ' + ev.score + '%');
+    setHTML('checks', checksHTML(ev));
+  } else {
+    setText('checksTitle', 'Critérios da estratégia'); setText('checksDir', '—');
+    setHTML('checks', '<li class="no"><span class="ck">[…]</span><span class="nm">Aguardando velas suficientes para a EMA 200<small>precisa de pelo menos 200 velas</small></span></li>');
+  }
+  updateBanner(ci, c);
+  updateAccuracy();
+
+  /* Alertas */
+  const vi = volumeInfo(c);
+  const alerts = [], events = [];
+  if (cur && cur.pick.valid) {
+    const buy = cur.pick.dir === 'buy';
+    alerts.push({ cls: buy ? 'up' : 'down', ic: '★', text: (buy ? 'COMPRA CONFIRMADA (CALL)' : 'VENDA CONFIRMADA (PUT)') + ' em ' + fmt(c[ci].close) + ': 4 critérios e filtros liberados.' });
+    events.push({ key: 'sig:' + cur.pick.dir + ':' + c[ci].t, group: 'sig', snd: cur.pick.dir, color: buy ? UP : DOWN, dir: cur.pick.dir, price: c[ci].close });
+  }
+  if (cur && cur.xt && ci - cur.lx <= CROSS_WINDOW) {
+    const ago = ci - cur.lx;
+    alerts.push(cur.xt === 'up'
+      ? { cls: 'up', ic: '▲', text: 'Cruzamento de ALTA: a EMA 9 cruzou para cima da EMA 21 ' + (ago === 0 ? 'na última vela fechada.' : 'há ' + ago + (ago === 1 ? ' vela.' : ' velas.')) }
+      : { cls: 'down', ic: '▼', text: 'Cruzamento de BAIXA: a EMA 9 cruzou para baixo da EMA 21 ' + (ago === 0 ? 'na última vela fechada.' : 'há ' + ago + (ago === 1 ? ' vela.' : ' velas.')) });
+    events.push({ key: 'x:' + cur.xt + ':' + c[cur.lx].t, group: 'x', snd: cur.xt, color: cur.xt === 'up' ? UP : DOWN });
+  }
+  if (vi) {
+    if (vi.cur >= VOL_SPIKE) {
+      alerts.push({ cls: 'warn', ic: '⚡', text: 'Pico de volume na vela atual: ' + f1(vi.cur) + '× a média das últimas 20 velas, com pressão ' + (last.close >= last.open ? 'compradora' : 'vendedora') + '.' });
+      events.push({ key: 'v:' + last.t, group: 'v', snd: 'vol', color: '#f0b90b' });
+    } else if (vi.prev >= VOL_SPIKE) {
+      const p = c[n - 2];
+      alerts.push({ cls: 'warn', ic: '⚡', text: 'Pico de volume na vela anterior: ' + f1(vi.prev) + '× a média, com pressão ' + (p.close >= p.open ? 'compradora' : 'vendedora') + '.' });
+    }
+  }
+  if (rs != null && rs > 70) alerts.push({ cls: 'down', ic: '!', text: 'RSI em zona de sobrecompra (' + f1(rs) + ').' });
+  if (rs != null && rs < 30) alerts.push({ cls: 'up', ic: '!', text: 'RSI em zona de sobrevenda (' + f1(rs) + ').' });
+  setHTML('alerts', alerts.length
+    ? alerts.map(x => '<li class="' + x.cls + '"><span class="ic">' + x.ic + '</span><span>' + x.text + '</span></li>').join('')
+    : '<li class="none">Sem alertas no momento: nenhum sinal confirmado, cruzamento recente de médias ou pico de volume.</li>');
+
+  /* Só avisa eventos novos (o histórico carregado na abertura não conta) */
+  if (!state.armed) { events.forEach(e => fired.add(e.key)); state.armed = true; }
+  else {
+    const fresh = events.filter(e => !fired.has(e.key));
+    fresh.forEach(e => { fired.add(e.key); if (e.group === 'sig') addHistory(e.dir, e.price); });
+    if (fresh.length) notify(fresh);
+  }
+
+  /* Resumo */
+  setText('summary', buildSummary(ready, trend, rState, cur, vi));
+
+  /* Médias, S/R e vela atual */
+  setText('vE9', a != null ? fmt(a) : '—');
+  setText('vE21', b != null ? fmt(b) : '—');
+  setText('vE200', m != null ? fmt(m) : '—');
+  setText('vRes', fmt(hi)); setText('vSup', fmt(lo));
+  setText('vO', fmt(last.open)); setText('vC', fmt(last.close));
+  setText('vH', fmt(last.high)); setText('vL', fmt(last.low));
+  setText('vV', nfC.format(last.volume));
+  setText('vR', vi ? f1(vi.cur) + '×' : '—');
+}
+
+function buildSummary(ready, trend, rState, cur, vi) {
+  if (!ready) return 'Coletando velas suficientes para a análise…';
+  let s;
+  if (trend === 'up') {
+    s = rState === 'over' ? 'Tendência de alta, mas o RSI sobrecomprado pede cautela: o movimento pode estar esticado.'
+      : rState === 'under' ? 'Médias em alta, porém RSI muito baixo: sinais conflitantes, vale aguardar confirmação.'
+      : 'Tendência de alta saudável, sem excesso de compra no RSI.';
+  } else if (trend === 'down') {
+    s = rState === 'under' ? 'Tendência de baixa, mas o RSI sobrevendido indica possível repique técnico antes de qualquer reversão.'
+      : rState === 'over' ? 'Médias em baixa, porém RSI muito alto: sinais conflitantes, vale aguardar confirmação.'
+      : 'Tendência de baixa, sem excesso de venda no RSI.';
+  } else {
+    s = rState === 'over' ? 'Mercado lateral com RSI alto: atenção a falsos rompimentos para cima.'
+      : rState === 'under' ? 'Mercado lateral com RSI baixo: atenção a falsos rompimentos para baixo.'
+      : 'Mercado sem direção clara. Normalmente é melhor aguardar um rompimento confirmado.';
+  }
+  if (vi && (vi.cur >= VOL_SPIKE || vi.prev >= VOL_SPIKE)) s += ' O volume anormal indica maior participação, então os movimentos tendem a ser mais fortes.';
+  if (cur) {
+    const ev = cur.pick, w = ev.dir === 'buy' ? 'compra' : 'venda';
+    s += ev.valid ? ' O filtro de qualidade confirmou um sinal de ' + w + ' na última vela fechada.'
+      : ' Na última vela fechada, o setup de ' + w + ' tem ' + (ev.score / 25) + ' de 4 critérios' + (ev.score === 100 ? ', mas um filtro de bloqueio impede o sinal.' : ', então não há sinal.');
+  }
+  return s;
+}
+
+/* =========================================================
+   Cronômetro da vela (modo Hezilex)
+   ========================================================= */
+function tickCountdown() {
+  if (state.platform !== 'hezilex') return;
+  const c = state.candles, last = c[c.length - 1];
+  if (!last) { setText('cdNum', '--'); return; }
+  const tfMs = TFMS[state.tf];
+  const rem = Math.max(0, last.t + tfMs - serverNow());
+  const secs = Math.ceil(rem / 1000);
+  setText('cdNum', (state.tf === '1m' || state.tf === '5m') ? secs + 's' : Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0'));
+  setClass('countBox', 'b-count' + (secs <= 10 ? ' urgent' : ''));
+  $('cdFill').style.width = Math.min(100, Math.max(0, (1 - rem / tfMs) * 100)).toFixed(1) + '%';
+}
+setInterval(tickCountdown, 250);
+
+function applyPlatform() {
+  const hz = state.platform === 'hezilex';
+  document.body.classList.toggle('hz', hz);
+  setText('subtitle', hz ? 'Terminal Cripto · Modo Hezilex' : 'Terminal Cripto · ' + exch().name + ' ao vivo');
+  $('platform').value = state.platform;
+  renderLegend();
+  if (state.candles.length) updateHeader(state.candles[state.candles.length - 1]);
+  tickCountdown();
+}
+
+/* =========================================================
+   Dados: REST rápido + WebSocket + atualização por REST de reserva
+   ========================================================= */
+function setStatus(kind, text) { setClass('status', 'status ' + kind); setText('statusTxt', text); }
+
+function showOverlay(html, retry) {
+  const el = $('overlay');
+  el.innerHTML = '<div>' + html + (retry ? '<br><button type="button" id="retryBtn">Tentar novamente</button>' : '') + '</div>';
+  el.classList.remove('hidden');
+  if (retry) $('retryBtn').onclick = reconnect;
+}
+const hideOverlay = () => $('overlay').classList.add('hidden');
+
+const exch = () => EXCHANGES[PLATFORMS[state.platform]];
+const dataKey = () => PLATFORMS[state.platform];
+function nativeSym() {
+  const p = splitPair(state.symbol);
+  return exch().native(p[0], p[1] || 'USDT');
+}
+/* vela fechada: usa o horário de fechamento quando a corretora informa; senão, fim do período (+ tolerância nas que não avisam) */
+function isClosed(t, closeMs) {
+  const ex = exch();
+  return serverNow() >= (closeMs != null ? closeMs : t + TFMS[state.tf] + (ex.softClose ? SOFT_GRACE : 0));
+}
+
+/* GET com tempo limite de 3s no 1º servidor (quando há dois) e troca automática para o outro */
+async function restGet(ex, mkUrl, parse) {
+  let lastErr;
+  const n = ex.rest.length, multi = n > 1;
+  const start = multi && Date.now() < state.mirrorUntil ? 1 : 0;
+  for (let k = 0; k < n; k++) {
+    const idx = (start + k) % n;
+    const ctrl = new AbortController();
+    const to = setTimeout(() => ctrl.abort(), k === 0 && multi ? PRIMARY_TIMEOUT : SECOND_TIMEOUT);
+    try {
+      if (k > 0) setStatus('wait', 'Trocando de servidor…');
+      const res = await fetch(mkUrl(ex.rest[idx]), { signal: ctrl.signal, cache: 'no-store' });
+      if ((ex.invalidStatus || [400]).indexOf(res.status) >= 0) throw invalidErr('HTTP ' + res.status);   // par inexistente: outro servidor não resolve
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const out = parse(await res.json());
+      state.hostIdx = idx;
+      return out;
+    } catch (e) {
+      if (e.invalid) throw e;
+      lastErr = e;
+      if (k === 0 && multi && idx === 0) state.mirrorUntil = Date.now() + STICKY;
+    } finally { clearTimeout(to); }
+  }
+  throw lastErr || new Error('falha');
+}
+
+/* Relógio do servidor (só a Binance expõe): o cronômetro e o "vela fechada" dependem dele */
+async function syncTime(gen) {
+  const ex = exch();
+  if (!ex.timeUrl) return;
+  try {
+    const t0 = Date.now();
+    const st = await restGet(ex, ex.timeUrl, ex.parseTime);
+    const t1 = Date.now();
+    if (gen === state.gen && typeof st === 'number') state.timeOffset = st - (t0 + t1) / 2;
+  } catch (_) {}
+}
+
+async function fetchTicker(ex, sym, gen) {
+  try {
+    const t = await restGet(ex, h => ex.tickerUrl(h, sym), ex.parseTicker);
+    if (t && gen === state.gen) { state.ticker = t; schedule(false); }
+  } catch (_) {}
+}
+
+/* Corretoras cujo ticker não vem no WebSocket (OKX): estatísticas de 24h por REST a cada 15s */
+function startTickerPoll(gen) {
+  clearInterval(state.tkTimer);
+  const ex = exch();
+  if (!ex.tickerRest) return;
+  const sym = nativeSym();
+  fetchTicker(ex, sym, gen);
+  state.tkTimer = setInterval(() => fetchTicker(ex, sym, gen), 15000);
+}
+
+function closeWS() {
+  clearInterval(state.pingTimer);
+  const ws = state.ws;
+  state.ws = null;
+  if (ws) { ws.onopen = ws.onmessage = ws.onclose = ws.onerror = null; try { ws.close(); } catch (_) {} }
+}
+
+function scheduleRetry() {
+  clearTimeout(state.retryTimer);
+  const delay = Math.min(15000, 1000 * Math.pow(2, state.retry++));
+  if (!state.polling) setStatus('err', 'Reconectando em ' + Math.ceil(delay / 1000) + 's…');
+  state.retryTimer = setTimeout(load, delay);
+}
+
+async function load() {
+  clearTimeout(state.retryTimer);
+  clearInterval(state.tkTimer);
+  stopPolling();
+  const gen = ++state.gen;
+  const ex = exch(), sym = nativeSym();
+  closeWS();
+  if (!state.candles.length) showOverlay('Carregando ' + pretty(state.symbol) + ' · ' + state.tf + ' (' + PLAT_NAME[state.platform] + ')…');
+  setStatus('wait', 'Carregando histórico…');
+  try {
+    const rows = await restGet(ex, h => ex.histUrl(h, sym, state.tf, HISTORY), ex.parseHist);
+    if (gen !== state.gen) return;
+    state.candles = rows.slice(-HISTORY).map(k => { const c = mkCandle(+k[0], k[1], k[2], k[3], k[4], k[5]); c.final = isClosed(c.t, k[6]); return c; });
+    state.good = { platform: state.platform, symbol: state.symbol, tf: state.tf };
+    hideOverlay();                                   // o gráfico aparece já, sem esperar o WebSocket
+    schedule(true);
+    setStatus('wait', 'Histórico carregado · conectando ao vivo…');
+    syncTime(gen);
+    startTickerPoll(gen);
+    connectWS(gen);
+    if (ex.canPoll) state.pollKick = setTimeout(() => { if (gen === state.gen && !(state.ws && state.ws.readyState === 1)) startPolling(gen); }, POLL_AFTER);
+  } catch (e) {
+    if (gen !== state.gen) return;
+    if (e.invalid) { handleInvalid(); return; }
+    if (!state.candles.length) showOverlay('Não foi possível carregar os dados da ' + ex.name + '.<br><small style="color:var(--muted)">Verifique sua conexão ou se a corretora está acessível na sua região (ou escolha outra). Nova tentativa automática em andamento.</small>', true);
+    scheduleRetry();
+  }
+}
+
+function connectWS(gen, idx, tried) {
+  const ex = exch(), n = ex.ws.length;
+  if (idx === undefined) { idx = n > 1 && Date.now() < state.mirrorUntil ? 1 : 0; tried = 0; }
+  const sym = nativeSym(), cx = { tf: state.tf, sym: sym };
+  let ws;
+  try { ws = new WebSocket(ex.wsUrl(ex.ws[idx], sym, state.tf)); } catch (_) { scheduleRetry(); return; }
+  state.ws = ws;
+  state.lastMsg = Date.now();
+  let opened = false, failed = false, timer = 0;
+
+  const fail = () => {
+    if (failed) return;
+    failed = true; clearTimeout(timer);
+    if (ws !== state.ws || gen !== state.gen) return;
+    clearInterval(state.pingTimer);
+    ws.onopen = ws.onmessage = ws.onclose = ws.onerror = null;
+    try { ws.close(); } catch (_) {}
+    state.ws = null;
+    if (!opened && tried + 1 < n) {                        // não abriu: tenta o outro host
+      if (idx === 0) state.mirrorUntil = Date.now() + STICKY;
+      connectWS(gen, (idx + 1) % n, tried + 1);
+    } else {
+      if (ex.canPoll) startPolling(gen);                   // WebSocket fora do ar: mantém o gráfico vivo por REST
+      scheduleRetry();
+    }
+  };
+  timer = setTimeout(() => { if (!opened) fail(); }, n > 1 ? WS_OPEN_TIMEOUT : SECOND_TIMEOUT);
+
+  ws.onopen = () => {
+    if (ws !== state.ws) return;
+    opened = true; clearTimeout(timer);
+    stopPolling();
+    state.retry = 0; state.hostIdx = idx; state.lastMsg = Date.now();
+    try { for (const s of ex.wsSubs(sym, state.tf)) ws.send(typeof s === 'string' ? s : JSON.stringify(s)); } catch (_) {}
+    clearInterval(state.pingTimer);
+    if (ex.ping) state.pingTimer = setInterval(() => { if (ws.readyState === 1) { try { ws.send(ex.ping.data); } catch (_) {} } }, ex.ping.every);
+    setStatus('ok', 'Ao vivo' + (ex.name !== 'Binance' ? ' · ' + ex.name : '') + (idx === 1 ? ' · servidor alternativo' : ''));
+  };
+  ws.onmessage = ev => {
+    if (ws !== state.ws) return;
+    state.lastMsg = Date.now();
+    let evs;
+    try { evs = ex.wsParse(ev.data, cx); } catch (_) { return; }
+    for (const e of evs) {
+      if (e.type === 'kline') onKline(e);
+      else if (e.type === 'ticker') { state.ticker = e; schedule(false); }
+      else if (e.type === 'trade') onTrade(e);
+    }
+  };
+  ws.onclose = fail;
+  ws.onerror = () => { try { ws.close(); } catch (_) {} };
+}
+
+function onKline(k) {
+  const c = mkCandle(k.t, k.o, k.h, k.l, k.c, k.v);
+  c.final = exch().softClose ? isClosed(c.t) : !!k.x;
+  const arr = state.candles, last = arr[arr.length - 1];
+  if (last && c.t === last.t) arr[arr.length - 1] = c;
+  else if (!last || c.t > last.t) {
+    if (last) last.final = true;                      // nova vela aberta = a anterior fechou
+    arr.push(c); if (arr.length > MAX_CANDLES) arr.shift();
+  } else return;
+  schedule(false);
+}
+
+/* Corretoras sem canal de velas (Coinbase): monta a vela atual a partir de cada negócio */
+function onTrade(tr) {
+  const arr = state.candles, last = arr[arr.length - 1];
+  if (!last || !isFinite(tr.t)) return;
+  const tfMs = TFMS[state.tf], b = Math.floor(tr.t / tfMs) * tfMs;
+  if (b === last.t) {
+    last.close = tr.price;
+    if (tr.price > last.high) last.high = tr.price;
+    if (tr.price < last.low) last.low = tr.price;
+    last.volume += tr.size;
+  } else if (b > last.t) {
+    last.final = true;
+    arr.push(mkCandle(b, tr.price, tr.price, tr.price, tr.price, tr.size));
+    if (arr.length > MAX_CANDLES) arr.shift();
+  } else return;
+  schedule(false);
+}
+
+/* Atualização por REST (a cada 2s) enquanto o WebSocket não conecta */
+function startPolling(gen) {
+  const ex = exch();
+  if (state.polling || gen !== state.gen || !ex.canPoll) return;
+  state.polling = true;
+  const sym = nativeSym();
+  let busy = false, tick = 0;
+  const run = async () => {
+    if (busy || !state.polling || gen !== state.gen) return;
+    busy = true;
+    try {
+      const rows = await restGet(ex, h => ex.histUrl(h, sym, state.tf, 2), ex.parseHist);
+      if (!state.polling || gen !== state.gen) return;
+      for (const k of rows) onKline({ t: +k[0], o: k[1], h: k[2], l: k[3], c: k[4], v: k[5], x: isClosed(+k[0], k[6]) });
+      setStatus('ok', 'Ao vivo · atualização a cada 2s');
+      if (tick++ % 5 === 0 && ex.tickerUrl && !ex.tickerRest) await fetchTicker(ex, sym, gen);
+    } catch (e) {
+      if (!e.invalid && state.polling) setStatus('err', 'Sem conexão · tentando de novo…');
+    } finally { busy = false; }
+  };
+  run();
+  state.pollTimer = setInterval(run, POLL_EVERY);
+}
+function stopPolling() {
+  state.polling = false;
+  clearInterval(state.pollTimer);
+  clearTimeout(state.pollKick);
+}
+
+/* Corretoras sem aviso de fechamento: marca a vela como fechada 1,5s depois do horário */
+setInterval(() => {
+  if (!exch().softClose) return;
+  const last = state.candles[state.candles.length - 1];
+  if (last && !last.final && isClosed(last.t)) { last.final = true; schedule(false); }
+}, 500);
+
+/* Stream mudo por mais de 25s: força reconexão */
+setInterval(() => {
+  if (state.ws && state.ws.readyState === WebSocket.OPEN && Date.now() - state.lastMsg > 25000) { try { state.ws.close(); } catch (_) {} }
+}, 5000);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && (!state.ws || state.ws.readyState !== WebSocket.OPEN)) { state.retry = 0; load(); }
+});
+window.addEventListener('online', () => { state.retry = 0; load(); });
+
+function reconnect() { state.retry = 0; state.mirrorUntil = 0; load(); }
+$('reconnect').addEventListener('click', () => { toast('Reconectando…'); reconnect(); });
+
+/* =========================================================
+   Seleção de plataforma, par e tempo gráfico
+   ========================================================= */
+function syncControls() {
+  const quick = ['BTCUSDT', 'ETHUSDT', 'SOLUSDT'].includes(state.symbol);
+  document.querySelectorAll('#pairs button').forEach(b => {
+    const on = b.dataset.sym === state.symbol;
+    b.classList.toggle('active', on); b.setAttribute('aria-pressed', on);
+  });
+  document.querySelectorAll('#tfs button').forEach(b => {
+    const on = b.dataset.tf === state.tf;
+    b.classList.toggle('active', on); b.setAttribute('aria-pressed', on);
+  });
+  $('platform').value = state.platform;
+  const inp = $('pairInput');
+  if (document.activeElement !== inp) inp.value = quick ? '' : state.symbol;
+}
+
+function persist() { try { localStorage.setItem('tc_sel', JSON.stringify({ platform: state.platform, symbol: state.symbol, tf: state.tf })); } catch (_) {} }
+
+function resetForSelection() {
+  stopPolling();
+  clearInterval(state.tkTimer);
+  state.candles = []; state.hover = null; state.ticker = null; state.resetView = true;
+  state.armed = false; state.retry = 0; fired.clear(); prevPrice = null; scanKey = ''; scan = null;
+  candleSeries.setData([]); volS.setData([]); ema9S.setData([]); ema21S.setData([]); ema200S.setData([]);
+  candleSeries.setMarkers([]); clearSR();
+  setText('price', '—'); setText('chg', '—'); setHTML('hl', '');
+  setText('bTitle', 'AGUARDANDO CONFLUÊNCIA'); setClass('banner', 'banner wait'); setText('bSub', 'Carregando indicadores…');
+  setText('bTrig', '—'); setText('bTrigT', 'sem sinal confirmado'); $('bFill').style.width = '0%';
+  setText('accPct', '—'); setText('accSub', 'Calculando…'); $('accFill').style.width = '0%';
+}
+
+function changeSelection() {
+  persist(); syncControls(); resetForSelection(); renderLegend(); applyPlatform();
+  showOverlay('Carregando ' + pretty(state.symbol) + ' · ' + state.tf + ' (' + PLAT_NAME[state.platform] + ')…');
+  load();
+}
+
+function handleInvalid() {
+  const bad = state.symbol, badName = PLAT_NAME[state.platform];
+  const g = state.good || { platform: 'binance', symbol: 'BTCUSDT', tf: state.tf };
+  if (g.platform === state.platform && g.symbol === bad) { showOverlay('Não foi possível carregar ' + pretty(bad) + ' na ' + badName + '.', true); setStatus('err', 'Sem dados'); return; }
+  toast('Par "' + pretty(bad) + '" não encontrado na ' + badName + '. Voltando para ' + pretty(g.symbol) + ' na ' + PLAT_NAME[g.platform] + '.');
+  if (PLATFORMS[g.platform] !== PLATFORMS[state.platform]) { state.timeOffset = 0; state.mirrorUntil = 0; }
+  state.platform = g.platform; state.symbol = g.symbol; state.tf = g.tf;
+  changeSelection();
+}
+
+$('platform').addEventListener('change', e => {
+  const before = dataKey();
+  state.platform = isPlat(e.target.value) ? e.target.value : 'binance';
+  applyPlatform();
+  if (dataKey() !== before) { state.timeOffset = 0; state.mirrorUntil = 0; changeSelection(); }   // outra corretora: recarrega os dados
+  else persist();                                                                                    // Binance <-> Hezilex: mesmos dados
+});
+$('pairs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.dataset.sym === state.symbol) return;
+  state.symbol = b.dataset.sym; changeSelection();
+});
+$('tfs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.dataset.tf === state.tf) return;
+  state.tf = b.dataset.tf; changeSelection();
+});
+$('searchForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const inp = $('pairInput');
+  const s = normalizeSymbol(inp.value);
+  if (!s) { toast('Digite um par válido, por exemplo XRPUSDT ou DOGE.'); return; }
+  inp.blur();
+  if (s === state.symbol && state.candles.length) { syncControls(); return; }
+  state.symbol = s; changeSelection();
+});
+
+renderHistory();
+syncControls();
+applyPlatform();
+load();
+
+})();
+</script>
 </body>
 </html>
