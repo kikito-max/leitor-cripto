@@ -81,15 +81,57 @@ body.hz #platform{border-color:rgba(240,185,11,.6);color:var(--warn)}
 .b-trig .v{font:700 28px var(--mono);margin-top:2px}
 .banner.buy .b-trig .v{color:var(--up)} .banner.sell .b-trig .v{color:var(--down)}
 .b-trig .t{font-size:12px;color:var(--muted);margin-top:2px}
-.b-count{display:none;min-width:170px;text-align:center;padding-left:22px;border-left:1px solid var(--border)}
-body.hz .b-count{display:block}
-.b-count .big{font:800 56px/1 var(--mono);color:var(--warn);margin-top:2px}
-.b-count.urgent .big{color:var(--down);animation:blink 1s steps(2,start) infinite}
-.cd-bar{height:6px;border-radius:3px;background:#1a2132;margin-top:8px;overflow:hidden}
-.cd-bar i{display:block;height:100%;width:0;background:var(--warn)}
-.b-count.urgent .cd-bar i{background:var(--down)}
+.b-count{min-width:190px;text-align:center;padding-left:22px;border-left:1px solid var(--border);border-radius:8px}
+.b-count .big{font:800 56px/1 var(--mono);color:var(--text);margin-top:2px}
+.cd-bar{height:8px;border-radius:4px;background:#1a2132;margin-top:8px;overflow:hidden}
+.cd-bar i{display:block;height:100%;width:0;background:#5a6478}
+.cd-msg{min-height:22px;margin-top:8px;font:800 14px var(--sans);letter-spacing:.06em;padding:3px 8px;border-radius:6px;visibility:hidden}
+.b-count.prep .big{color:var(--warn)} .b-count.prep .cd-bar i{background:var(--warn)}
+.b-count.prep .cd-msg{visibility:visible;color:#1a1400;background:var(--warn)}
+.b-count.go .big{color:var(--down)} .b-count.go .cd-bar i{background:var(--down)}
+.b-count.go .cd-msg{visibility:visible;color:#fff;background:var(--down)}
+.b-count.go{animation:blink .7s steps(2,start) infinite}
 .b-count small{display:block;font-size:10px;color:var(--muted);margin-top:6px;line-height:1.35}
-@keyframes blink{50%{opacity:.45}}
+@keyframes blink{50%{opacity:.35}}
+
+/* Modo segundo celular: sinal gigante, de leitura à distância */
+.banner.buy,.banner.sell{padding:22px 26px;border-left-width:10px;border-width:2px;animation:glow 1.3s ease-in-out infinite}
+.banner.buy{border-color:#3dffa8;background:linear-gradient(135deg,#087a47,#14b56f 60%,#1fd085);--g:rgba(38,217,139,.65)}
+.banner.sell{border-color:#ff8493;background:linear-gradient(135deg,#a8182c,#dc3149 60%,#ff4f66);--g:rgba(255,91,110,.65)}
+.banner.buy .b-title,.banner.sell .b-title{color:#fff;font-size:clamp(34px,5.2vw,64px);line-height:1.04;text-shadow:0 3px 0 rgba(0,0,0,.28)}
+.banner.buy .b-sub,.banner.sell .b-sub{color:#fff;font-size:15px;font-weight:600}
+.banner.buy .b-trig .v,.banner.sell .b-trig .v{color:#fff;font-size:clamp(28px,5vw,48px)}
+.banner.buy .k,.banner.sell .k,.banner.buy .b-trig .t,.banner.sell .b-trig .t,.banner.buy .b-count .big,.banner.sell .b-count .big{color:#fff}
+.banner.buy .bar,.banner.sell .bar{background:rgba(0,0,0,.28)}
+.banner.buy .bar .fill,.banner.sell .bar .fill{background:#fff}
+.banner.buy .bar .tk,.banner.sell .bar .tk{background:rgba(0,0,0,.35)}
+.banner.buy .b-count,.banner.sell .b-count{border-left-color:rgba(255,255,255,.4)}
+.banner.buy .cd-bar,.banner.sell .cd-bar{background:rgba(0,0,0,.28)}
+.banner.buy .cd-bar i,.banner.sell .cd-bar i{background:#fff}
+.banner.buy .b-count.prep .big,.banner.sell .b-count.prep .big{color:#ffe27a}
+.banner.buy .b-count.prep .cd-bar i,.banner.sell .b-count.prep .cd-bar i{background:var(--warn)}
+.banner.buy .b-count small,.banner.sell .b-count small{color:#fff}
+.banner.late{border-color:rgba(240,185,11,.7);border-left-color:var(--warn);background:linear-gradient(90deg,rgba(240,185,11,.18),var(--panel) 70%)}
+.banner.late .b-title{color:var(--warn);font-size:clamp(26px,6vw,48px)}
+.banner.late .b-sub{color:#e3d9b4}
+.banner.late .b-trig .v{color:var(--warn)}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 transparent,0 0 22px var(--g)}50%{box-shadow:0 0 0 4px var(--g),0 0 60px var(--g)}}
+
+/* Meta do dia */
+.day-alert{display:none;margin:12px 12px 0;padding:14px 18px;border-radius:10px;font:800 clamp(20px,4.5vw,34px) var(--sans);letter-spacing:.04em;text-align:center;color:#fff}
+.day-alert small{display:block;font:600 13px var(--sans);letter-spacing:0;margin-top:4px;opacity:.95}
+.day-alert.win{display:block;background:linear-gradient(135deg,#087a47,#1fd085);animation:glow 1.3s ease-in-out infinite;--g:rgba(38,217,139,.6)}
+.day-alert.loss{display:block;background:linear-gradient(135deg,#a8182c,#ff4f66);animation:glow 1.3s ease-in-out infinite;--g:rgba(255,91,110,.6)}
+.daybar{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;margin:0 12px 12px;padding:8px 14px;background:var(--panel);border:1px solid var(--border);border-radius:10px}
+.daybar .dt{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.14em;font-weight:700}
+.daybar .score{font:800 22px var(--mono);min-width:92px}
+.daybar .score.win{color:var(--up)} .daybar .score.loss{color:var(--down)}
+.daybar .goal{font-size:12px;color:var(--muted)}
+.daybar .btns{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}
+.daybar button{background:#1a2132;border:1px solid var(--border);color:var(--text);border-radius:6px;padding:7px 14px;font:700 12px var(--sans);cursor:pointer}
+.daybar button:hover{background:#222b40}
+.daybar .bw{color:var(--up);border-color:rgba(38,217,139,.4)} .daybar .bl{color:var(--down);border-color:rgba(255,91,110,.4)}
+.daybar .bz{color:var(--muted)}
 
 /* ---------- Layout ---------- */
 .layout{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:12px;padding:12px}
@@ -196,6 +238,9 @@ body.hz .b-count{display:block}
   .sw{padding:10px 0}
   .banner{padding:12px 14px}
   .b-title{font-size:20px}
+  .daybar .btns{margin-left:0;width:100%}
+  .daybar button{flex:1;padding:11px 10px;font-size:14px}
+  .wake-lbl{display:none}
   .b-trig{text-align:left;min-width:0}
   .b-trig .v{font-size:22px}
   .b-count{width:100%;border-left:0;padding-left:0;text-align:left;border-top:1px solid var(--border);padding-top:10px}
@@ -203,7 +248,7 @@ body.hz .b-count{display:block}
 }
 @media (prefers-reduced-motion:reduce){
   .status.ok i{animation:none}
-  .b-count.urgent .big{animation:none}
+  .b-count.go,.banner.buy,.banner.sell,.day-alert.win,.day-alert.loss{animation:none}
   .gauge .mk,.bar .fill,.toast,.banner{transition:none}
   .flash{animation:none;border-color:var(--fc,var(--warn));box-shadow:0 0 0 1px var(--fc,var(--warn))}
 }
@@ -252,9 +297,12 @@ body.hz .b-count{display:block}
     <div class="price" id="price">—</div>
     <div class="chg" id="chg">—</div>
     <div class="hl" id="hl"></div>
+    <button type="button" class="sw wake" id="wakeBtn" role="switch" aria-checked="false" title="Impede que a tela do celular apague sozinha"><span class="trk"></span><span>Manter Tela Acesa</span></button>
     <div class="status" id="status"><i></i><span id="statusTxt">Conectando…</span><button type="button" id="reconnect" title="Reconectar agora">↻ Reconectar</button></div>
   </div>
 </header>
+
+<div class="day-alert" id="dayAlert" role="alert"></div>
 
 <section class="banner wait" id="banner" aria-live="polite">
   <div class="b-main">
@@ -274,7 +322,8 @@ body.hz .b-count{display:block}
     <div class="k">Vela fecha em</div>
     <div class="big" id="cdNum">--</div>
     <div class="cd-bar"><i id="cdFill"></i></div>
-    <small>Preço e gatilho vêm da Binance. Confira o preço na Hezilex antes de entrar.</small>
+    <div class="cd-msg" id="cdMsg" aria-live="off">—</div>
+    <small id="cdNote"></small>
   </div>
 </section>
 
@@ -358,6 +407,18 @@ body.hz .b-count{display:block}
   </aside>
 </main>
 
+<section class="daybar" id="daybar" aria-label="Meta do dia">
+  <span class="dt">Meta do dia</span>
+  <span class="score mono" id="dayScore">0W - 0L</span>
+  <span class="goal">Meta: 3 Wins · Stop: 2 Losses</span>
+  <div class="btns">
+    <button type="button" class="bw" id="dayWin">+ Win</button>
+    <button type="button" class="bl" id="dayLoss">+ Loss</button>
+    <button type="button" class="bz" id="dayUndo" title="Desfaz o último lançamento">Desfazer</button>
+    <button type="button" class="bz" id="dayReset">Zerar Dia</button>
+  </div>
+</section>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -380,6 +441,7 @@ const MAX_CANDLES = 900;
 const SR_BARS = 50;             // janela de suporte/resistência
 const VOL_PERIOD = 20, VOL_SPIKE = 2;
 const CROSS_WINDOW = 5;         // o cruzamento 9x21 precisa ter ocorrido nas últimas 5 velas
+const BIG_LOOKBACK = 10, BIG_MULT = 3;   // filtro de vela anômala: tamanho > 3× a média das 10 velas anteriores
 const WRAP_LOOKBACK = 4;        // velas observadas para detectar preço "enrolado" na EMA 200
 const RSI_BUY = [45, 65], RSI_SELL = [35, 55];
 const GAP_MIN = { '1m': 0.03, '5m': 0.05, '15m': 0.08, '1h': 0.15 };   // distância mínima EMA 9–21 (%) para não ser lateral
@@ -599,7 +661,7 @@ const state = {
   retry: 0, retryTimer: 0, mirrorUntil: 0,
   polling: false, pollTimer: 0, pollKick: 0, tkTimer: 0, timeOffset: 0,
   ticker: null, hover: null, resetView: true, lastMsg: 0,
-  good: null, armed: false, sound: false, hist: []
+  good: null, armed: false, sound: false, wake: false, hist: [], bn: null
 };
 const fmt = v => nf(state.dec).format(v);
 const f1 = v => nf(1).format(v);
@@ -811,10 +873,20 @@ function evalDir(S, i, dir) {
     if (mj != null && (S.c[j].close > mj) !== (k.close > m)) { flip = true; break; }
   }
   const okWrap = !touch && !flip;
+  // vela anômala: tamanho (máxima – mínima) maior que 3× a média das 10 velas anteriores
+  let avgRng = 0;
+  for (let j = i - BIG_LOOKBACK; j < i; j++) avgRng += S.c[j].high - S.c[j].low;
+  avgRng /= BIG_LOOKBACK;
+  const rng = k.high - k.low;
+  const okBig = !(avgRng > 0 && rng > BIG_MULT * avgRng);
+  // pavio de rejeição: COMPRA bloqueada se pavio superior > corpo; VENDA bloqueada se pavio inferior > corpo
+  const body = Math.abs(k.close - k.open);
+  const wick = buy ? k.high - Math.max(k.open, k.close) : Math.min(k.open, k.close) - k.low;
+  const okWick = !(wick > body);
 
   const score = (okMacro + okCross + okRsi + okVol) * 25;
-  return { dir, i, m, a, b, rs, rlo, rhi, g, pg, vr, xt, age, want, okMacro, okCross, okRsi, okVol, okLat, touch, flip, okWrap,
-           minGap: S.minGap, score, valid: score === 100 && okLat && okWrap };
+  return { dir, i, m, a, b, rs, rlo, rhi, g, pg, vr, xt, age, want, okMacro, okCross, okRsi, okVol, okLat, touch, flip, okWrap, okBig, okWick, rng, avgRng, wick, body,
+           minGap: S.minGap, score, valid: score === 100 && okLat && okWrap && okBig && okWick };
 }
 
 function runScan(c, e9, e21, e200, r, ci) {
@@ -1060,7 +1132,11 @@ function checksHTML(ev) {
     { name: 'Anti-lateralização (EMA 9 afastada da 21)', ok: ev.okLat,
       detail: 'distância ' + f2(ev.g) + '% (mínimo ' + f2(ev.minGap) + '%)' + (ev.g >= ev.minGap && !ev.okLat ? ' · encolhendo' : '') },
     { name: 'Preço livre da EMA 200', ok: ev.okWrap,
-      detail: ev.touch ? 'a vela toca a EMA 200' : ev.flip ? 'preço trocou de lado nas últimas ' + WRAP_LOOKBACK + ' velas' : 'sem enrolação' }
+      detail: ev.touch ? 'a vela toca a EMA 200' : ev.flip ? 'preço trocou de lado nas últimas ' + WRAP_LOOKBACK + ' velas' : 'sem enrolação' },
+    { name: 'Vela normal (até ' + BIG_MULT + '× a média das últimas ' + BIG_LOOKBACK + ')', ok: ev.okBig,
+      detail: ev.avgRng > 0 ? f1(ev.rng / ev.avgRng) + '× a média' : 'sem referência' },
+    { name: buy ? 'Sem pavio superior maior que o corpo' : 'Sem pavio inferior maior que o corpo', ok: ev.okWick,
+      detail: 'pavio ' + fmt(ev.wick) + ' · corpo ' + fmt(ev.body) + (ev.okWick ? '' : ' · rejeição de preço') }
   ];
   const li = x => '<li class="' + (x.ok ? 'ok' : 'no') + '"><span class="ck" aria-label="' + (x.ok ? 'atendido' : 'não atendido') + '">' + (x.ok ? '[✔]' : '[✖]') + '</span><span class="nm">' + x.name + '<small>' + x.detail + '</small></span></li>';
   return items.map(li).join('') + '<li class="sep">Filtros de bloqueio</li>' + filters.map(li).join('');
@@ -1068,7 +1144,7 @@ function checksHTML(ev) {
 
 function updateBanner(ci, c) {
   const cur = scan && scan.cur;
-  let cls = 'wait', title = 'AGUARDANDO CONFLUÊNCIA', sub = 'Calculando indicadores…', trig = '—', trigT = 'sem sinal confirmado', score = 0;
+  let cls = 'wait', title = 'AGUARDANDO CONFLUÊNCIA', sub = 'Calculando indicadores…', trig = '—', trigT = 'sem sinal confirmado', score = 0, start = null;
   if (cur) {
     const ev = cur.pick, buy = ev.dir === 'buy', word = buy ? 'COMPRA' : 'VENDA';
     const nOk = ev.score / 25;
@@ -1076,7 +1152,8 @@ function updateBanner(ci, c) {
     if (ev.valid) {
       cls = buy ? 'buy' : 'sell';
       title = buy ? 'COMPRA CONFIRMADA (CALL)' : 'VENDA CONFIRMADA (PUT)';
-      sub = '4 de 4 critérios e filtros liberados · entrada na vela atual, expirando no fechamento dela';
+      sub = '4 de 4 critérios e filtros liberados · entre agora, na vela atual, expirando no fechamento dela';
+      start = c[ci].t + TFMS[state.tf];
       trig = fmt(c[ci].close);
       trigT = 'fechamento das ' + hms(c[ci].t + TFMS[state.tf]);
     } else {
@@ -1088,18 +1165,36 @@ function updateBanner(ci, c) {
       let why = '';
       if (nOk === 4 && !ev.okLat) why = 'Bloqueado: mercado lateral (EMA 9 e 21 muito próximas).';
       else if (nOk === 4 && !ev.okWrap) why = 'Bloqueado: preço enrolado na EMA 200.';
+      else if (nOk === 4 && !ev.okBig) why = 'Bloqueado: vela anômala (maior que ' + BIG_MULT + '× a média das últimas ' + BIG_LOOKBACK + ').';
+      else if (nOk === 4 && !ev.okWick) why = 'Bloqueado: pavio ' + (buy ? 'superior' : 'inferior') + ' maior que o corpo (rejeição de preço).';
       else if (nOk < 4) why = 'Faltam: ' + miss.join(', ') + '.';
       sub = 'Viés de ' + word.toLowerCase() + ': ' + nOk + ' de 4 critérios (' + ev.score + '%). ' + why;
+    }
+  }
+  state.bn = { cls, title, sub, trig, trigT, score, start };
+  paintBanner();
+}
+
+/* Desenha o banner. Se o sinal nasceu há mais da metade da vela, vira "SINAL ATRASADO" (reavaliado a cada 250 ms) */
+function paintBanner() {
+  const b = state.bn;
+  if (!b) return;
+  let cls = b.cls, title = b.title, sub = b.sub;
+  if (b.start != null && (cls === 'buy' || cls === 'sell')) {
+    const tfMs = TFMS[state.tf], el = serverNow() - b.start;
+    if (el > tfMs / 2) {
+      sub = title + ' · já passou da metade da vela (' + Math.min(100, Math.round(el / tfMs * 100)) + '%). Não entre agora; aguarde o próximo sinal.';
+      title = 'SINAL ATRASADO — AGUARDE'; cls = 'late';
     }
   }
   setClass('banner', 'banner ' + cls);
   setText('bTitle', title);
   setText('bSub', sub);
-  setText('bTrig', trig);
-  setText('bTrigT', trigT);
-  $('bFill').style.width = score + '%';
-  setClass('bFill', 'fill ' + (cls === 'wait' ? '' : cls));
-  $('bBar').setAttribute('aria-valuenow', score);
+  setText('bTrig', b.trig);
+  setText('bTrigT', b.trigT);
+  $('bFill').style.width = b.score + '%';
+  setClass('bFill', 'fill ' + (cls === 'wait' ? '' : cls === 'late' ? 'mid' : cls));
+  $('bBar').setAttribute('aria-valuenow', b.score);
 }
 
 function updateAccuracy() {
@@ -1258,14 +1353,16 @@ function buildSummary(ready, trend, rState, cur, vi) {
    Cronômetro da vela (modo Hezilex)
    ========================================================= */
 function tickCountdown() {
-  if (state.platform !== 'hezilex') return;
+  paintBanner();
   const c = state.candles, last = c[c.length - 1];
-  if (!last) { setText('cdNum', '--'); return; }
+  if (!last) { setText('cdNum', '--'); setText('cdMsg', '—'); setClass('countBox', 'b-count'); return; }
   const tfMs = TFMS[state.tf];
   const rem = Math.max(0, last.t + tfMs - serverNow());
   const secs = Math.ceil(rem / 1000);
   setText('cdNum', (state.tf === '1m' || state.tf === '5m') ? secs + 's' : Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0'));
-  setClass('countBox', 'b-count' + (secs <= 10 ? ' urgent' : ''));
+  const phase = secs <= 3 ? ' go' : secs <= 10 ? ' prep' : '';          // 10–4 s: amarelo · últimos 3 s: pisca
+  setClass('countBox', 'b-count' + phase);
+  setText('cdMsg', secs <= 3 ? 'ENTRE NA ABERTURA' : secs <= 10 ? 'PREPARE O CLIQUE' : '—');
   $('cdFill').style.width = Math.min(100, Math.max(0, (1 - rem / tfMs) * 100)).toFixed(1) + '%';
 }
 setInterval(tickCountdown, 250);
@@ -1273,6 +1370,7 @@ setInterval(tickCountdown, 250);
 function applyPlatform() {
   const hz = state.platform === 'hezilex';
   document.body.classList.toggle('hz', hz);
+  setText('cdNote', hz ? 'Preço e gatilho vêm da Binance. Confira o preço na Hezilex antes de entrar.' : '');
   setText('subtitle', hz ? 'Terminal Cripto · Modo Hezilex' : 'Terminal Cripto · ' + exch().name + ' ao vivo');
   $('platform').value = state.platform;
   renderLegend();
@@ -1562,6 +1660,7 @@ function resetForSelection() {
   candleSeries.setData([]); volS.setData([]); ema9S.setData([]); ema21S.setData([]); ema200S.setData([]);
   candleSeries.setMarkers([]); clearSR();
   setText('price', '—'); setText('chg', '—'); setHTML('hl', '');
+  state.bn = null;
   setText('bTitle', 'AGUARDANDO CONFLUÊNCIA'); setClass('banner', 'banner wait'); setText('bSub', 'Carregando indicadores…');
   setText('bTrig', '—'); setText('bTrigT', 'sem sinal confirmado'); $('bFill').style.width = '0%';
   setText('accPct', '—'); setText('accSub', 'Calculando…'); $('accFill').style.width = '0%';
@@ -1607,6 +1706,80 @@ $('searchForm').addEventListener('submit', e => {
   if (s === state.symbol && state.candles.length) { syncControls(); return; }
   state.symbol = s; changeSelection();
 });
+
+/* =========================================================
+   Manter tela acesa (Screen Wake Lock)
+   ========================================================= */
+let wakeLock = null;
+function paintWake() { $('wakeBtn').setAttribute('aria-checked', state.wake ? 'true' : 'false'); }
+async function requestWake(silent) {
+  if (!(navigator.wakeLock && navigator.wakeLock.request)) { state.wake = false; paintWake(); if (!silent) toast('Este navegador não permite manter a tela acesa. Ajuste o tempo de tela nas configurações do celular.'); return; }
+  try {
+    const wl = await navigator.wakeLock.request('screen');
+    wakeLock = wl;
+    wl.addEventListener('release', () => { if (wakeLock === wl) wakeLock = null; });
+    state.wake = true; paintWake();
+    if (!silent) toast('Tela acesa: o celular não vai apagar sozinho.');
+  } catch (e) {
+    wakeLock = null; state.wake = false; paintWake();
+    if (!silent) toast('Não foi possível manter a tela acesa (' + (e && e.name ? e.name : 'erro') + '). Abra o painel por https e com a aba visível.');
+  }
+}
+async function releaseWake() {
+  state.wake = false; paintWake();
+  const wl = wakeLock; wakeLock = null;
+  try { if (wl) await wl.release(); } catch (_) {}
+}
+function setWake(on, silent) {
+  try { localStorage.setItem('tc_wake', on ? '1' : '0'); } catch (_) {}
+  return on ? requestWake(silent) : releaseWake();
+}
+$('wakeBtn').addEventListener('click', () => setWake(!state.wake, false));
+document.addEventListener('visibilitychange', () => {            // o navegador solta o bloqueio quando a aba some: pede de novo ao voltar
+  let want = false; try { want = localStorage.getItem('tc_wake') === '1'; } catch (_) {}
+  if (!document.hidden && want && !wakeLock) requestWake(true);
+});
+try { if (localStorage.getItem('tc_wake') === '1') requestWake(true); } catch (_) {}
+
+/* =========================================================
+   Meta do dia (Stop Win / Stop Loss), salva por data
+   ========================================================= */
+const GOAL_WIN = 3, STOP_LOSS = 2;
+const dayKey = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+let day = { d: dayKey(), w: 0, l: 0, log: [] };
+try {
+  const j = JSON.parse(localStorage.getItem('tc_day') || 'null');
+  if (j && j.d === dayKey() && Number.isInteger(j.w) && Number.isInteger(j.l)) day = { d: j.d, w: Math.max(0, j.w), l: Math.max(0, j.l), log: Array.isArray(j.log) ? j.log.filter(x => x === 'w' || x === 'l') : [] };
+} catch (_) {}
+function saveDay() { try { localStorage.setItem('tc_day', JSON.stringify(day)); } catch (_) {} }
+function renderDay() {
+  setText('dayScore', day.w + 'W - ' + day.l + 'L');
+  setClass('dayScore', 'score mono' + (day.w > day.l ? ' win' : day.l > day.w ? ' loss' : ''));
+  const el = $('dayAlert');
+  if (day.l >= STOP_LOSS) { el.className = 'day-alert loss'; el.innerHTML = 'STOP LOSS — ENCERRE O DIA<small>' + day.l + ' Losses no dia. Pare de operar agora.</small>'; }
+  else if (day.w >= GOAL_WIN) { el.className = 'day-alert win'; el.innerHTML = 'META BATIDA — ENCERRE O DIA<small>' + day.w + ' Wins no dia. Pare de operar e preserve o resultado.</small>'; }
+  else { el.className = 'day-alert'; el.textContent = ''; }
+}
+function dayAdd(kind) {
+  if (day.d !== dayKey()) day = { d: dayKey(), w: 0, l: 0, log: [] };      // virou o dia
+  const wasStop = day.l >= STOP_LOSS || day.w >= GOAL_WIN;
+  if (kind === 'w') day.w++; else day.l++;
+  day.log.push(kind); saveDay(); renderDay();
+  const hit = day.l >= STOP_LOSS ? 'loss' : day.w >= GOAL_WIN ? 'win' : '';
+  if (hit && !wasStop && state.sound) beep(hit === 'win' ? SND.buy : SND.sell);
+}
+$('dayWin').addEventListener('click', () => dayAdd('w'));
+$('dayLoss').addEventListener('click', () => dayAdd('l'));
+$('dayUndo').addEventListener('click', () => {
+  const k = day.log.pop();
+  if (k) { if (k === 'w') day.w = Math.max(0, day.w - 1); else day.l = Math.max(0, day.l - 1); saveDay(); renderDay(); }
+});
+$('dayReset').addEventListener('click', () => {
+  if ((day.w || day.l) && !window.confirm('Zerar o placar do dia (' + day.w + 'W - ' + day.l + 'L)?')) return;
+  day = { d: dayKey(), w: 0, l: 0, log: [] }; saveDay(); renderDay();
+});
+setInterval(() => { if (day.d !== dayKey()) { day = { d: dayKey(), w: 0, l: 0, log: [] }; saveDay(); renderDay(); } }, 30000);
+renderDay();
 
 renderHistory();
 syncControls();
