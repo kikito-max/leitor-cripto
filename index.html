@@ -111,6 +111,15 @@ body.hz #platform{border-color:rgba(240,185,11,.6);color:var(--warn)}
 .banner.buy .b-count.prep .big,.banner.sell .b-count.prep .big{color:#ffe27a}
 .banner.buy .b-count.prep .cd-bar i,.banner.sell .b-count.prep .cd-bar i{background:var(--warn)}
 .banner.buy .b-count small,.banner.sell .b-count small{color:#fff}
+.banner.wait{border-left-color:var(--warn);background:linear-gradient(90deg,rgba(240,185,11,.10),var(--panel) 70%)}
+.banner.wait .b-title,.banner.late .b-title{color:var(--warn);font-size:clamp(28px,5vw,56px);line-height:1.05}
+.banner.wait .b-sub,.banner.late .b-sub{font-size:clamp(15px,2.2vw,19px);font-weight:600;color:#ece6cc}
+.b-bias{display:block;width:fit-content;max-width:100%;margin-top:10px;padding:6px 14px;border-radius:8px;background:rgba(0,0,0,.3);font:800 clamp(16px,2.6vw,24px) var(--sans);line-height:1.25;color:#b9c1cf}
+.b-bias.up{color:var(--up)} .b-bias.down{color:var(--down)}
+.b-bias.up::before{content:"▲ "} .b-bias.down::before{content:"▼ "}
+.banner.buy .b-bias,.banner.sell .b-bias{color:#fff;background:rgba(0,0,0,.28)}
+.b-seal{display:none;width:fit-content;margin-top:10px;padding:6px 16px;border-radius:999px;background:#ffd34d;color:#2b1d00;font:900 clamp(14px,2.2vw,20px) var(--sans);letter-spacing:.06em;box-shadow:0 0 20px rgba(255,211,77,.75);animation:blink 1.4s steps(2,start) infinite}
+.b-seal.on{display:block}
 .banner.late{border-color:rgba(240,185,11,.7);border-left-color:var(--warn);background:linear-gradient(90deg,rgba(240,185,11,.18),var(--panel) 70%)}
 .banner.late .b-title{color:var(--warn);font-size:clamp(26px,6vw,48px)}
 .banner.late .b-sub{color:#e3d9b4}
@@ -248,7 +257,7 @@ body.hz #platform{border-color:rgba(240,185,11,.6);color:var(--warn)}
 }
 @media (prefers-reduced-motion:reduce){
   .status.ok i{animation:none}
-  .b-count.go,.banner.buy,.banner.sell,.day-alert.win,.day-alert.loss{animation:none}
+  .b-count.go,.banner.buy,.banner.sell,.day-alert.win,.day-alert.loss,.b-seal{animation:none}
   .gauge .mk,.bar .fill,.toast,.banner{transition:none}
   .flash{animation:none;border-color:var(--fc,var(--warn));box-shadow:0 0 0 1px var(--fc,var(--warn))}
 }
@@ -306,11 +315,13 @@ body.hz #platform{border-color:rgba(240,185,11,.6);color:var(--warn)}
 
 <section class="banner wait" id="banner" aria-live="polite">
   <div class="b-main">
-    <div class="b-title" id="bTitle">AGUARDANDO CONFLUÊNCIA</div>
+    <div class="b-title" id="bTitle">NÃO ENTRAR — AGUARDAR</div>
+    <div class="b-seal" id="bSeal">★ CONFLUÊNCIA MÁXIMA</div>
+    <div class="b-bias" id="bBias">Viés atual: calculando…</div>
     <div class="b-sub" id="bSub">Carregando indicadores…</div>
-    <div class="bar" role="progressbar" aria-label="Critérios atendidos" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="bBar">
+    <div class="bar" role="progressbar" aria-label="Regras básicas atendidas" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="bBar">
       <div class="fill" id="bFill"></div>
-      <i class="tk" style="left:25%"></i><i class="tk" style="left:50%"></i><i class="tk" style="left:75%"></i>
+      <i class="tk" style="left:33.3%"></i><i class="tk" style="left:66.6%"></i>
     </div>
   </div>
   <div class="b-trig">
@@ -440,11 +451,9 @@ const VIEW_BARS = 120;          // velas visíveis ao abrir o gráfico
 const MAX_CANDLES = 900;
 const SR_BARS = 50;             // janela de suporte/resistência
 const VOL_PERIOD = 20, VOL_SPIKE = 2;
-const CROSS_WINDOW = 5;         // o cruzamento 9x21 precisa ter ocorrido nas últimas 5 velas
+const CROSS_WINDOW = 5;         // cruzamentos 9x21 mais novos que isso geram alerta
 const BIG_LOOKBACK = 10, BIG_MULT = 3;   // filtro de vela anômala: tamanho > 3× a média das 10 velas anteriores
-const WRAP_LOOKBACK = 4;        // velas observadas para detectar preço "enrolado" na EMA 200
-const RSI_BUY = [45, 65], RSI_SELL = [35, 55];
-const GAP_MIN = { '1m': 0.03, '5m': 0.05, '15m': 0.08, '1h': 0.15 };   // distância mínima EMA 9–21 (%) para não ser lateral
+const RSI_BUY = [35, 68], RSI_SELL = [32, 65];   // zona saudável do RSI
 const TF_THRESH = { '1m': 0.02, '5m': 0.04, '15m': 0.07, '1h': 0.12 }; // usado só no selo de tendência
 const TF_LABEL  = { '1m': '1 minuto', '5m': '5 minutos', '15m': '15 minutos', '1h': '1 hora' };
 const TFMS = { '1m': 60000, '5m': 300000, '15m': 900000, '1h': 3600000 };
@@ -841,52 +850,44 @@ function buildScanData(c, e9, e21, e200, r) {
     }
     lastX[i] = lx;
   }
-  return { c, e9, e21, e200, r, pre, cross, lastX, minGap: GAP_MIN[state.tf] };
+  return { c, e9, e21, e200, r, pre, cross, lastX };
 }
 
-/* Avalia uma direção na vela i. Retorna null se faltarem dados. */
+/* Avalia uma direção na vela i. Retorna null se faltarem dados.
+   Sinal válido  = 3 regras básicas (EMA 200, EMA 9 x 21, RSI) + vela não anômala.
+   Confluência máxima = sinal válido + volume acima da média + pavio não contra. */
 function evalDir(S, i, dir) {
   const k = S.c[i], m = S.e200[i], a = S.e9[i], b = S.e21[i], rs = S.r[i];
   if (m == null || a == null || b == null || rs == null || i < VOL_PERIOD) return null;
   const buy = dir === 'buy', want = buy ? 'up' : 'down';
-  const pa = S.e9[i - 1], pb = S.e21[i - 1];
-  const gap = (a - b) / b * 100;
-  const pgap = (pa != null && pb != null) ? (pa - pb) / pb * 100 : null;
-  const g = buy ? gap : -gap, pg = pgap == null ? null : (buy ? pgap : -pgap);
   const avg = (S.pre[i] - S.pre[i - VOL_PERIOD]) / VOL_PERIOD;
   const vr = avg > 0 ? k.volume / avg : 0;
   const lx = S.lastX[i], xt = lx >= 0 ? S.cross[lx] : null, age = lx >= 0 ? i - lx : null;
   const rlo = buy ? RSI_BUY[0] : RSI_SELL[0], rhi = buy ? RSI_BUY[1] : RSI_SELL[1];
 
-  // 4 confirmações obrigatórias
-  const okMacro = buy ? k.close > m : k.close < m;
-  const okCross = xt === want && age <= CROSS_WINDOW;
-  const okRsi = rs >= rlo && rs <= rhi;
-  const okVol = vr > 1;
+  // 3 regras básicas
+  const okMacro = buy ? k.close > m : k.close < m;       // preço do lado certo da EMA 200
+  const okCross = buy ? a > b : a < b;                   // EMA 9 do lado certo da EMA 21 (cruzada a favor)
+  const okRsi = rs >= rlo && rs <= rhi;                  // RSI na zona saudável
+  const nb = okMacro + okCross + okRsi;
+  const basic = nb === 3;
 
-  // filtros que bloqueiam o sinal
-  const okLat = g >= S.minGap && (pg == null || g >= pg);          // EMA 9 afastada da 21 e não encolhendo
-  const touch = k.low <= m && m <= k.high;                          // vela encostando/atravessando a EMA 200
-  let flip = false;                                                 // preço trocou de lado da EMA 200 há pouco
-  for (let j = Math.max(0, i - WRAP_LOOKBACK); j < i; j++) {
-    const mj = S.e200[j];
-    if (mj != null && (S.c[j].close > mj) !== (k.close > m)) { flip = true; break; }
-  }
-  const okWrap = !touch && !flip;
-  // vela anômala: tamanho (máxima – mínima) maior que 3× a média das 10 velas anteriores
+  // única trava: vela anômala (máxima – mínima maior que 3× a média das 10 velas anteriores)
   let avgRng = 0;
   for (let j = i - BIG_LOOKBACK; j < i; j++) avgRng += S.c[j].high - S.c[j].low;
   avgRng /= BIG_LOOKBACK;
   const rng = k.high - k.low;
   const okBig = !(avgRng > 0 && rng > BIG_MULT * avgRng);
-  // pavio de rejeição: COMPRA bloqueada se pavio superior > corpo; VENDA bloqueada se pavio inferior > corpo
+
+  // extras do selo de confluência máxima
+  const okVol = vr > 1;
   const body = Math.abs(k.close - k.open);
-  const wick = buy ? k.high - Math.max(k.open, k.close) : Math.min(k.open, k.close) - k.low;
+  const wick = buy ? k.high - Math.max(k.open, k.close) : Math.min(k.open, k.close) - k.low;   // pavio contra: superior na compra, inferior na venda
   const okWick = !(wick > body);
 
-  const score = (okMacro + okCross + okRsi + okVol) * 25;
-  return { dir, i, m, a, b, rs, rlo, rhi, g, pg, vr, xt, age, want, okMacro, okCross, okRsi, okVol, okLat, touch, flip, okWrap, okBig, okWick, rng, avgRng, wick, body,
-           minGap: S.minGap, score, valid: score === 100 && okLat && okWrap && okBig && okWick };
+  const valid = basic && okBig;
+  return { dir, i, m, a, b, rs, rlo, rhi, vr, xt, age, want, okMacro, okCross, okRsi, nb, basic, okBig, rng, avgRng,
+           okVol, okWick, wick, body, score: Math.round(nb / 3 * 100), valid, max: valid && okVol && okWick };
 }
 
 function runScan(c, e9, e21, e200, r, ci) {
@@ -895,31 +896,35 @@ function runScan(c, e9, e21, e200, r, ci) {
   for (let i = VOL_PERIOD + 1; i <= ci; i++) {
     const B = evalDir(S, i, 'buy');
     if (!B) continue;
-    if (B.valid) { sigs.push({ i, dir: 'buy', price: c[i].close }); continue; }
+    if (B.valid) { sigs.push({ i, dir: 'buy', price: c[i].close, max: B.max }); continue; }
     const Sl = evalDir(S, i, 'sell');
-    if (Sl && Sl.valid) sigs.push({ i, dir: 'sell', price: c[i].close });
+    if (Sl && Sl.valid) sigs.push({ i, dir: 'sell', price: c[i].close, max: Sl.max });
   }
   // placar: cada sinal é avaliado pelo fechamento da vela seguinte (expiração de 1 vela)
   let f0 = VOL_PERIOD + 1;
   while (f0 < ci && e200[f0] == null) f0++;
   const from = Math.max(f0, ci - EVAL_BARS + 1), evalN = ci - from + 1;   // velas realmente avaliáveis (EMA 200 pronta)
-  const st ={ n: 0, w: 0, bn: 0, bw: 0, sn: 0, sw: 0, pending: 0 };
+  const st = { n: 0, w: 0, bn: 0, bw: 0, sn: 0, sw: 0, mn: 0, mw: 0, pending: 0 };
   for (const s of sigs) {
     if (s.i < from) continue;
     if (s.i >= ci) { st.pending++; continue; }
     const win = s.dir === 'buy' ? c[s.i + 1].close > s.price : c[s.i + 1].close < s.price;
     st.n++; if (win) st.w++;
+    if (s.max) { st.mn++; if (win) st.mw++; }
     if (s.dir === 'buy') { st.bn++; if (win) st.bw++; } else { st.sn++; if (win) st.sw++; }
   }
   const markers = sigs.map(s => s.dir === 'buy'
-    ? { time: c[s.i].time, position: 'belowBar', color: UP, shape: 'arrowUp', text: 'CALL' }
-    : { time: c[s.i].time, position: 'aboveBar', color: DOWN, shape: 'arrowDown', text: 'PUT' });
+    ? { time: c[s.i].time, position: 'belowBar', color: UP, shape: 'arrowUp', text: s.max ? 'CALL ★' : 'CALL' }
+    : { time: c[s.i].time, position: 'aboveBar', color: DOWN, shape: 'arrowDown', text: s.max ? 'PUT ★' : 'PUT' });
   // estado da última vela fechada
   let cur = null;
   const B = evalDir(S, ci, 'buy'), Sl = evalDir(S, ci, 'sell');
   if (B && Sl) {
-    const pick = B.valid ? B : Sl.valid ? Sl : B.score !== Sl.score ? (B.score > Sl.score ? B : Sl) : (B.okMacro ? B : Sl);
-    cur = { pick, lx: S.lastX[ci], xt: S.lastX[ci] >= 0 ? S.cross[S.lastX[ci]] : null };
+    // viés: lado que domina (preço x EMA 200, EMA 9 x 21 e RSI acima/abaixo de 50)
+    const bp = B.okMacro + B.okCross + (B.rs > 50), sp = Sl.okMacro + Sl.okCross + (Sl.rs < 50);
+    const bias = bp > sp ? 'buy' : sp > bp ? 'sell' : (B.rs >= 50 ? 'buy' : 'sell');
+    const pick = B.valid ? B : Sl.valid ? Sl : bias === 'buy' ? B : Sl;
+    cur = { pick, bias, biasPts: bias === 'buy' ? bp : sp, lx: S.lastX[ci], xt: S.lastX[ci] >= 0 ? S.cross[S.lastX[ci]] : null };
   }
   return { sigs, st, markers, cur, ci, t: c[ci].t, evalN };
 }
@@ -997,11 +1002,11 @@ setSound(state.sound, false);
 /* Histórico dos 5 últimos sinais emitidos */
 function renderHistory() {
   setHTML('history', state.hist.length
-    ? state.hist.map(h => '<li class="' + (h.dir === 'buy' ? 'up' : 'down') + '"><span class="hm mono">' + esc(hms(h.ts)) + '</span><span class="hs">' + esc(h.sym) + '</span><span class="hd">' + (h.dir === 'buy' ? '▲ CALL' : '▼ PUT') + '</span><span class="hp mono">' + esc(h.price) + '</span></li>').join('')
+    ? state.hist.map(h => '<li class="' + (h.dir === 'buy' ? 'up' : 'down') + '"><span class="hm mono">' + esc(hms(h.ts)) + '</span><span class="hs">' + esc(h.sym) + '</span><span class="hd">' + (h.dir === 'buy' ? '▲ CALL' : '▼ PUT') + (h.max ? ' ★' : '') + '</span><span class="hp mono">' + esc(h.price) + '</span></li>').join('')
     : '<li class="none">Nenhum sinal emitido ainda.</li>');
 }
-function addHistory(dir, price) {
-  state.hist.unshift({ ts: Date.now(), sym: pretty(state.symbol) + ' ' + state.tf, dir, price: fmt(price) });
+function addHistory(dir, price, max) {
+  state.hist.unshift({ ts: Date.now(), sym: pretty(state.symbol) + ' ' + state.tf, dir, price: fmt(price), max: !!max });
   state.hist = state.hist.slice(0, 5);
   try { localStorage.setItem('tc_hist', JSON.stringify(state.hist)); } catch (_) {}
   renderHistory();
@@ -1119,59 +1124,63 @@ function renderLegend() {
 /* ---------- Painéis laterais ---------- */
 function checksHTML(ev) {
   const buy = ev.dir === 'buy';
-  const crossDetail = ev.xt == null ? 'nenhum cruzamento nas velas carregadas'
-    : ev.xt !== ev.want ? 'o último cruzamento foi de ' + (ev.xt === 'up' ? 'alta' : 'baixa')
-    : (ev.age === 0 ? 'cruzou nesta vela' : 'cruzou há ' + ev.age + (ev.age === 1 ? ' vela' : ' velas')) + (ev.age > CROSS_WINDOW ? ' (janela de ' + CROSS_WINDOW + ')' : '');
-  const items = [
+  const crossDetail = 'EMA 9 ' + (ev.a > ev.b ? 'acima' : 'abaixo') + ' da EMA 21' +
+    (ev.xt === ev.want && ev.age != null ? ' · ' + (ev.age === 0 ? 'cruzou nesta vela' : 'cruzou há ' + ev.age + (ev.age === 1 ? ' vela' : ' velas')) : '');
+  const basics = [
     { name: buy ? 'Preço acima da EMA 200' : 'Preço abaixo da EMA 200', ok: ev.okMacro, detail: 'EMA 200 em ' + fmt(ev.m) },
-    { name: 'EMA 9 cruzou a EMA 21 (' + (buy ? 'alta' : 'baixa') + ')', ok: ev.okCross, detail: crossDetail },
-    { name: 'RSI entre ' + ev.rlo + ' e ' + ev.rhi, ok: ev.okRsi, detail: 'RSI em ' + f1(ev.rs) },
-    { name: 'Volume maior que a média de 20', ok: ev.okVol, detail: f1(ev.vr) + '× a média' }
+    { name: 'EMA 9 ' + (buy ? 'acima' : 'abaixo') + ' da EMA 21 (cruzada a favor)', ok: ev.okCross, detail: crossDetail },
+    { name: 'RSI entre ' + ev.rlo + ' e ' + ev.rhi, ok: ev.okRsi, detail: 'RSI em ' + f1(ev.rs) }
   ];
-  const filters = [
-    { name: 'Anti-lateralização (EMA 9 afastada da 21)', ok: ev.okLat,
-      detail: 'distância ' + f2(ev.g) + '% (mínimo ' + f2(ev.minGap) + '%)' + (ev.g >= ev.minGap && !ev.okLat ? ' · encolhendo' : '') },
-    { name: 'Preço livre da EMA 200', ok: ev.okWrap,
-      detail: ev.touch ? 'a vela toca a EMA 200' : ev.flip ? 'preço trocou de lado nas últimas ' + WRAP_LOOKBACK + ' velas' : 'sem enrolação' },
+  const guard = [
     { name: 'Vela normal (até ' + BIG_MULT + '× a média das últimas ' + BIG_LOOKBACK + ')', ok: ev.okBig,
-      detail: ev.avgRng > 0 ? f1(ev.rng / ev.avgRng) + '× a média' : 'sem referência' },
+      detail: ev.avgRng > 0 ? f1(ev.rng / ev.avgRng) + '× a média' : 'sem referência' }
+  ];
+  const extras = [
+    { name: 'Volume maior que a média de 20', ok: ev.okVol, detail: f1(ev.vr) + '× a média' },
     { name: buy ? 'Sem pavio superior maior que o corpo' : 'Sem pavio inferior maior que o corpo', ok: ev.okWick,
       detail: 'pavio ' + fmt(ev.wick) + ' · corpo ' + fmt(ev.body) + (ev.okWick ? '' : ' · rejeição de preço') }
   ];
   const li = x => '<li class="' + (x.ok ? 'ok' : 'no') + '"><span class="ck" aria-label="' + (x.ok ? 'atendido' : 'não atendido') + '">' + (x.ok ? '[✔]' : '[✖]') + '</span><span class="nm">' + x.name + '<small>' + x.detail + '</small></span></li>';
-  return items.map(li).join('') + '<li class="sep">Filtros de bloqueio</li>' + filters.map(li).join('');
+  return '<li class="sep">3 regras do sinal</li>' + basics.map(li).join('') +
+    '<li class="sep">Trava de segurança</li>' + guard.map(li).join('') +
+    '<li class="sep">★ Para a confluência máxima</li>' + extras.map(li).join('');
+}
+
+/* Motivo curto de "NÃO ENTRAR", sempre na direção do viés atual */
+function waitReason(ev) {
+  const buy = ev.dir === 'buy', miss = [];
+  if (!ev.okMacro) miss.push(buy ? 'preço ainda abaixo da EMA 200' : 'preço ainda acima da EMA 200');
+  if (!ev.okCross) miss.push(buy ? 'EMA 9 ainda abaixo da EMA 21' : 'EMA 9 ainda acima da EMA 21');
+  if (!ev.okRsi) miss.push(ev.rs > ev.rhi ? 'RSI muito esticado em ' + f1(ev.rs) + ' (máx. ' + ev.rhi + ' p/ ' + (buy ? 'compra' : 'venda') + ')'
+                                         : 'RSI muito baixo em ' + f1(ev.rs) + ' (mín. ' + ev.rlo + ' p/ ' + (buy ? 'compra' : 'venda') + ')');
+  if (miss.length) return miss[0] + (miss.length > 1 ? ' (+' + (miss.length - 1) + (miss.length > 2 ? ' regras' : ' regra') + ')' : '');
+  if (!ev.okBig) return 'vela gigante (' + f1(ev.rng / ev.avgRng) + '× a média), risco de notícia brusca';
+  return 'condições em análise';
 }
 
 function updateBanner(ci, c) {
   const cur = scan && scan.cur;
-  let cls = 'wait', title = 'AGUARDANDO CONFLUÊNCIA', sub = 'Calculando indicadores…', trig = '—', trigT = 'sem sinal confirmado', score = 0, start = null;
+  let cls = 'wait', title = 'NÃO ENTRAR — AGUARDAR', bias = 'Viés atual: calculando…', biasCls = '', seal = false;
+  let sub = 'Calculando indicadores…', trig = '—', trigT = 'sem sinal confirmado', score = 0, start = null;
   if (cur) {
-    const ev = cur.pick, buy = ev.dir === 'buy', word = buy ? 'COMPRA' : 'VENDA';
-    const nOk = ev.score / 25;
+    const ev = cur.pick, buy = ev.dir === 'buy', up = cur.bias === 'buy';
     score = ev.score;
+    bias = 'Viés atual: ' + (up ? 'Alta (Compradores dominando)' : 'Baixa (Vendedores dominando)');
+    biasCls = up ? 'up' : 'down';
     if (ev.valid) {
       cls = buy ? 'buy' : 'sell';
-      title = buy ? 'COMPRA CONFIRMADA (CALL)' : 'VENDA CONFIRMADA (PUT)';
-      sub = '4 de 4 critérios e filtros liberados · entre agora, na vela atual, expirando no fechamento dela';
+      title = buy ? 'ENTRAR COMPRANDO (CALL)' : 'ENTRAR VENDENDO (PUT)';
+      seal = ev.max;
+      sub = ev.max ? 'Confluência máxima: 3 regras alinhadas, volume acima da média e pavio a favor. Entre agora, na vela atual.'
+        : '3 regras alinhadas. Sem selo: ' + [!ev.okVol && 'volume abaixo da média', !ev.okWick && 'pavio ' + (buy ? 'superior' : 'inferior') + ' contra'].filter(Boolean).join(' e ') + '. Entre agora, na vela atual.';
       start = c[ci].t + TFMS[state.tf];
       trig = fmt(c[ci].close);
       trigT = 'fechamento das ' + hms(c[ci].t + TFMS[state.tf]);
     } else {
-      const miss = [];
-      if (!ev.okMacro) miss.push(buy ? 'preço abaixo da EMA 200' : 'preço acima da EMA 200');
-      if (!ev.okCross) miss.push('sem cruzamento 9x21 recente');
-      if (!ev.okRsi) miss.push('RSI fora de ' + ev.rlo + '–' + ev.rhi);
-      if (!ev.okVol) miss.push('volume abaixo da média');
-      let why = '';
-      if (nOk === 4 && !ev.okLat) why = 'Bloqueado: mercado lateral (EMA 9 e 21 muito próximas).';
-      else if (nOk === 4 && !ev.okWrap) why = 'Bloqueado: preço enrolado na EMA 200.';
-      else if (nOk === 4 && !ev.okBig) why = 'Bloqueado: vela anômala (maior que ' + BIG_MULT + '× a média das últimas ' + BIG_LOOKBACK + ').';
-      else if (nOk === 4 && !ev.okWick) why = 'Bloqueado: pavio ' + (buy ? 'superior' : 'inferior') + ' maior que o corpo (rejeição de preço).';
-      else if (nOk < 4) why = 'Faltam: ' + miss.join(', ') + '.';
-      sub = 'Viés de ' + word.toLowerCase() + ': ' + nOk + ' de 4 critérios (' + ev.score + '%). ' + why;
+      sub = 'Aguardando: ' + waitReason(ev) + '.';
     }
   }
-  state.bn = { cls, title, sub, trig, trigT, score, start };
+  state.bn = { cls, title, bias, biasCls, seal, sub, trig, trigT, score, start };
   paintBanner();
 }
 
@@ -1179,16 +1188,18 @@ function updateBanner(ci, c) {
 function paintBanner() {
   const b = state.bn;
   if (!b) return;
-  let cls = b.cls, title = b.title, sub = b.sub;
+  let cls = b.cls, title = b.title, sub = b.sub, seal = b.seal;
   if (b.start != null && (cls === 'buy' || cls === 'sell')) {
     const tfMs = TFMS[state.tf], el = serverNow() - b.start;
     if (el > tfMs / 2) {
       sub = title + ' · já passou da metade da vela (' + Math.min(100, Math.round(el / tfMs * 100)) + '%). Não entre agora; aguarde o próximo sinal.';
-      title = 'SINAL ATRASADO — AGUARDE'; cls = 'late';
+      title = 'SINAL ATRASADO — AGUARDE'; cls = 'late'; seal = false;
     }
   }
   setClass('banner', 'banner ' + cls);
   setText('bTitle', title);
+  setText('bBias', b.bias); setClass('bBias', 'b-bias ' + b.biasCls);
+  setClass('bSeal', 'b-seal' + (seal ? ' on' : ''));
   setText('bSub', sub);
   setText('bTrig', b.trig);
   setText('bTrigT', b.trigT);
@@ -1211,6 +1222,7 @@ function updateAccuracy() {
   setClass('accFill', 'fill ' + (pct >= 55 ? 'good' : pct >= 45 ? 'mid' : 'bad'));
   $('accBar').setAttribute('aria-valuenow', pct);
   setText('accSub', st.w + ' de ' + st.n + ' sinais fecharam a favor nas últimas ' + scan.evalN + ' velas · CALL ' + st.bw + '/' + st.bn + ' · PUT ' + st.sw + '/' + st.sn +
+    (st.mn ? ' · ★ confluência máxima ' + st.mw + '/' + st.mn : '') +
     (scan.evalN < EVAL_BARS ? ' · esta corretora entrega menos histórico' : '') +
     (st.n < 20 ? ' · amostra pequena, pouco confiável' : '') + '. Cada sinal vale pelo fechamento da vela seguinte; empate conta como perda; sem spread, payout ou atraso.');
 }
@@ -1277,8 +1289,8 @@ function updatePanels(c, e9, e21, e200, r, hi, lo, scan) {
   const alerts = [], events = [];
   if (cur && cur.pick.valid) {
     const buy = cur.pick.dir === 'buy';
-    alerts.push({ cls: buy ? 'up' : 'down', ic: '★', text: (buy ? 'COMPRA CONFIRMADA (CALL)' : 'VENDA CONFIRMADA (PUT)') + ' em ' + fmt(c[ci].close) + ': 4 critérios e filtros liberados.' });
-    events.push({ key: 'sig:' + cur.pick.dir + ':' + c[ci].t, group: 'sig', snd: cur.pick.dir, color: buy ? UP : DOWN, dir: cur.pick.dir, price: c[ci].close });
+    alerts.push({ cls: buy ? 'up' : 'down', ic: '★', text: (buy ? 'ENTRAR COMPRANDO (CALL)' : 'ENTRAR VENDENDO (PUT)') + ' em ' + fmt(c[ci].close) + (cur.pick.max ? ' · ★ CONFLUÊNCIA MÁXIMA (volume e pavio a favor).' : ': 3 regras alinhadas.') });
+    events.push({ key: 'sig:' + cur.pick.dir + ':' + c[ci].t, group: 'sig', snd: cur.pick.dir, color: buy ? UP : DOWN, dir: cur.pick.dir, price: c[ci].close, max: cur.pick.max });
   }
   if (cur && cur.xt && ci - cur.lx <= CROSS_WINDOW) {
     const ago = ci - cur.lx;
@@ -1306,7 +1318,7 @@ function updatePanels(c, e9, e21, e200, r, hi, lo, scan) {
   if (!state.armed) { events.forEach(e => fired.add(e.key)); state.armed = true; }
   else {
     const fresh = events.filter(e => !fired.has(e.key));
-    fresh.forEach(e => { fired.add(e.key); if (e.group === 'sig') addHistory(e.dir, e.price); });
+    fresh.forEach(e => { fired.add(e.key); if (e.group === 'sig') addHistory(e.dir, e.price, e.max); });
     if (fresh.length) notify(fresh);
   }
 
@@ -1343,8 +1355,8 @@ function buildSummary(ready, trend, rState, cur, vi) {
   if (vi && (vi.cur >= VOL_SPIKE || vi.prev >= VOL_SPIKE)) s += ' O volume anormal indica maior participação, então os movimentos tendem a ser mais fortes.';
   if (cur) {
     const ev = cur.pick, w = ev.dir === 'buy' ? 'compra' : 'venda';
-    s += ev.valid ? ' O filtro de qualidade confirmou um sinal de ' + w + ' na última vela fechada.'
-      : ' Na última vela fechada, o setup de ' + w + ' tem ' + (ev.score / 25) + ' de 4 critérios' + (ev.score === 100 ? ', mas um filtro de bloqueio impede o sinal.' : ', então não há sinal.');
+    s += ev.valid ? ' As 3 regras alinharam na última vela fechada: sinal de ' + w + (ev.max ? ' com confluência máxima.' : '.')
+      : ' Na última vela fechada, o setup de ' + w + ' tem ' + ev.nb + ' de 3 regras' + (ev.nb === 3 ? ', mas a vela anômala bloqueia o sinal.' : ', então não há sinal.');
   }
   return s;
 }
@@ -1661,7 +1673,7 @@ function resetForSelection() {
   candleSeries.setMarkers([]); clearSR();
   setText('price', '—'); setText('chg', '—'); setHTML('hl', '');
   state.bn = null;
-  setText('bTitle', 'AGUARDANDO CONFLUÊNCIA'); setClass('banner', 'banner wait'); setText('bSub', 'Carregando indicadores…');
+  setText('bTitle', 'NÃO ENTRAR — AGUARDAR'); setClass('banner', 'banner wait'); setText('bSub', 'Carregando indicadores…'); setText('bBias', 'Viés atual: calculando…'); setClass('bBias', 'b-bias'); setClass('bSeal', 'b-seal');
   setText('bTrig', '—'); setText('bTrigT', 'sem sinal confirmado'); $('bFill').style.width = '0%';
   setText('accPct', '—'); setText('accSub', 'Calculando…'); $('accFill').style.width = '0%';
 }
