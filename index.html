@@ -120,6 +120,7 @@ body.hz #platform{border-color:rgba(240,185,11,.6);color:var(--warn)}
 .banner.buy .b-bias,.banner.sell .b-bias{color:#fff;background:rgba(0,0,0,.28)}
 .b-seal{display:none;width:fit-content;margin-top:10px;padding:6px 16px;border-radius:999px;background:#ffd34d;color:#2b1d00;font:900 clamp(14px,2.2vw,20px) var(--sans);letter-spacing:.06em;box-shadow:0 0 20px rgba(255,211,77,.75);animation:blink 1.4s steps(2,start) infinite}
 .b-seal.on{display:block}
+.b-seal[hidden]{display:none!important}
 .banner.late{border-color:rgba(240,185,11,.7);border-left-color:var(--warn);background:linear-gradient(90deg,rgba(240,185,11,.18),var(--panel) 70%)}
 .banner.late .b-title{color:var(--warn);font-size:clamp(26px,6vw,48px)}
 .banner.late .b-sub{color:#e3d9b4}
@@ -190,6 +191,8 @@ body.hz #platform{border-color:rgba(240,185,11,.6);color:var(--warn)}
 .acc-head .k{letter-spacing:.06em}
 .acc-pct{font:700 22px var(--mono)}
 .acc-sub{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.45}
+.warn-note{margin-top:8px;padding:6px 10px;border-radius:6px;border:1px solid rgba(240,185,11,.4);background:rgba(240,185,11,.08);color:var(--warn);font-size:12px;font-weight:600;line-height:1.4}
+.warn-note[hidden]{display:none!important}
 
 /* Alertas */
 .alerts{list-style:none;display:flex;flex-direction:column;gap:6px}
@@ -316,7 +319,7 @@ body.hz #platform{border-color:rgba(240,185,11,.6);color:var(--warn)}
 <section class="banner wait" id="banner" aria-live="polite">
   <div class="b-main">
     <div class="b-title" id="bTitle">NÃO ENTRAR — AGUARDAR</div>
-    <div class="b-seal" id="bSeal">★ CONFLUÊNCIA MÁXIMA</div>
+    <div class="b-seal" id="bSeal" hidden style="display:none">★ CONFLUÊNCIA MÁXIMA</div>
     <div class="b-bias" id="bBias">Viés atual: calculando…</div>
     <div class="b-sub" id="bSub">Carregando indicadores…</div>
     <div class="bar" role="progressbar" aria-label="Regras básicas atendidas" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="bBar">
@@ -368,6 +371,7 @@ body.hz #platform{border-color:rgba(240,185,11,.6);color:var(--warn)}
           <div class="acc-head"><span class="k">Assertividade simulada</span><span class="acc-pct" id="accPct">—</span></div>
           <div class="bar" role="progressbar" aria-label="Assertividade simulada" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="accBar"><div class="fill" id="accFill"></div></div>
           <div class="acc-sub" id="accSub">Calculando…</div>
+          <div class="warn-note" id="accWarn" hidden title="Aviso de desempenho baixo da estratégia neste tempo gráfico. Não confirma, por si só, que o mercado está lateral.">⚠ Mercado lateralizado neste tempo — teste 5m ou 15m</div>
         </div>
         <div class="summary" id="summary">—</div>
         <div class="disclaimer">Leitura automática e educativa, baseada apenas em EMA, RSI e volume. Não é recomendação de investimento. Opções de expiração curta têm alto risco de perda.</div>
@@ -449,7 +453,9 @@ const HISTORY = 450;            // 250 velas avaliadas + 200 de aquecimento da E
 const EVAL_BARS = 250;          // janela do placar de assertividade
 const VIEW_BARS = 120;          // velas visíveis ao abrir o gráfico
 const MAX_CANDLES = 900;
-const SR_BARS = 50;             // janela de suporte/resistência
+const SR_BARS = 50;             // janela de suporte/resistência (as 50 velas fechadas até a vela avaliada)
+const SR_NEAR = 0.15;           // trava: bloqueia entrada a menos de 0,15% da resistência (compra) ou do suporte (venda)
+const REQUIRE_RECENT_CROSS = false;   // false: regra 2 = EMA 9 do lado certo da 21 (posição). true: exige também cruzamento nas últimas CROSS_WINDOW velas
 const VOL_PERIOD = 20, VOL_SPIKE = 2;
 const CROSS_WINDOW = 5;         // cruzamentos 9x21 mais novos que isso geram alerta
 const BIG_LOOKBACK = 10, BIG_MULT = 3;   // filtro de vela anômala: tamanho > 3× a média das 10 velas anteriores
@@ -563,15 +569,17 @@ const EXCHANGES = {
   },
 
   kraken: {
-    name: 'Kraken', softClose: true,
+    name: 'Kraken', softClose: true, canPoll: true, pollEvery: 3000,   // OHLC público: 1 chamada a cada 3s fica dentro do limite
     rest: ['https://api.kraken.com'],
     ws: ['wss://ws.kraken.com/v2'],
     iv: { '1m': 1, '5m': 5, '15m': 15, '1h': 60 },
     native: (b, q) => b + '/' + q,                      // formato do WebSocket v2; o REST usa XBT/XDG (convertido abaixo)
-    histUrl: (h, s, tf) => {
+    histUrl: (h, s, tf, n) => {
       const fix = x => x === 'BTC' ? 'XBT' : x === 'DOGE' ? 'XDG' : x;
-      const p = s.split('/');
-      return h + '/0/public/OHLC?pair=' + fix(p[0]) + fix(p[1]) + '&interval=' + EXCHANGES.kraken.iv[tf];
+      const p = s.split('/'), iv = EXCHANGES.kraken.iv[tf];
+      // atualização rápida (n pequeno): parâmetro "since" devolve só as velas recentes em vez das 720
+      const since = n && n <= 10 ? '&since=' + (Math.floor(Date.now() / 1000) - (n + 2) * iv * 60) : '';
+      return h + '/0/public/OHLC?pair=' + fix(p[0]) + fix(p[1]) + '&interval=' + iv + since;
     },
     parseHist: j => {
       if (j.error && j.error.length) {
@@ -601,12 +609,17 @@ const EXCHANGES = {
   },
 
   coinbase: {
-    name: 'Coinbase', softClose: true,
+    name: 'Coinbase', softClose: true, canPoll: true,
     rest: ['https://api.exchange.coinbase.com'],
     ws: ['wss://ws-feed.exchange.coinbase.com'],
     native: (b, q) => b + '-' + q,
     invalidStatus: [404],
-    histUrl: (h, s, tf) => h + '/products/' + s + '/candles?granularity=' + (TFMS[tf] / 1000),   // no máximo 300 velas por chamada
+    histUrl: (h, s, tf, n) => {            // no máximo 300 velas por chamada
+      const g = TFMS[tf] / 1000;
+      // atualização rápida (n pequeno): start/end limitam às últimas velas
+      const rng = n && n <= 10 ? '&start=' + new Date(Date.now() - (n + 2) * TFMS[tf]).toISOString() + '&end=' + new Date(Date.now() + 1000).toISOString() : '';
+      return h + '/products/' + s + '/candles?granularity=' + g + rng;
+    },
     parseHist: j => {
       if (!Array.isArray(j)) throw ((j && /NotFound/i.test(j.message || '')) ? invalidErr(j.message) : new Error('Coinbase ' + (j && j.message)));
       if (!j.length) throw invalidErr('sem dados');
@@ -853,8 +866,24 @@ function buildScanData(c, e9, e21, e200, r) {
   return { c, e9, e21, e200, r, pre, cross, lastX };
 }
 
+/* Suporte/resistência: menor mínima e maior máxima das 50 velas fechadas que terminam na vela i.
+   É a MESMA função usada pelas linhas do gráfico, pelo painel e pela estratégia (sem usar velas futuras). */
+function srLevels(c, i) {
+  if (i < 0 || i >= c.length) return null;
+  const from = Math.max(0, i - SR_BARS + 1);
+  let hi = -Infinity, lo = Infinity;
+  for (let j = from; j <= i; j++) {
+    const h = c[j].high, l = c[j].low;
+    if (!isFinite(h) || !isFinite(l)) continue;
+    if (h > hi) hi = h;
+    if (l < lo) lo = l;
+  }
+  if (!isFinite(hi) || !isFinite(lo)) return null;
+  return { hi, lo, full: i - from + 1 >= SR_BARS };
+}
+
 /* Avalia uma direção na vela i. Retorna null se faltarem dados.
-   Sinal válido  = 3 regras básicas (EMA 200, EMA 9 x 21, RSI) + vela não anômala.
+   Sinal válido  = 3 regras básicas (EMA 200, EMA 9 x 21, RSI) + vela não anômala + longe de suporte/resistência.
    Confluência máxima = sinal válido + volume acima da média + pavio não contra. */
 function evalDir(S, i, dir) {
   const k = S.c[i], m = S.e200[i], a = S.e9[i], b = S.e21[i], rs = S.r[i];
@@ -867,7 +896,9 @@ function evalDir(S, i, dir) {
 
   // 3 regras básicas
   const okMacro = buy ? k.close > m : k.close < m;       // preço do lado certo da EMA 200
-  const okCross = buy ? a > b : a < b;                   // EMA 9 do lado certo da EMA 21 (cruzada a favor)
+  const posCross = buy ? a > b : a < b;                  // EMA 9 do lado certo da EMA 21
+  const recentCross = xt === want && age != null && age <= CROSS_WINDOW;
+  const okCross = posCross && (!REQUIRE_RECENT_CROSS || recentCross);
   const okRsi = rs >= rlo && rs <= rhi;                  // RSI na zona saudável
   const nb = okMacro + okCross + okRsi;
   const basic = nb === 3;
@@ -885,8 +916,18 @@ function evalDir(S, i, dir) {
   const wick = buy ? k.high - Math.max(k.open, k.close) : Math.min(k.open, k.close) - k.low;   // pavio contra: superior na compra, inferior na venda
   const okWick = !(wick > body);
 
-  const valid = basic && okBig;
-  return { dir, i, m, a, b, rs, rlo, rhi, vr, xt, age, want, okMacro, okCross, okRsi, nb, basic, okBig, rng, avgRng,
+  // trava de suporte/resistência: só age quando os 50 níveis existem e são válidos
+  const L = srLevels(S.c, i);
+  let okSR = true, srDist = null, srLevel = null;
+  if (L && L.full && L.hi > L.lo && k.close > 0) {
+    srLevel = buy ? L.hi : L.lo;
+    srDist = (buy ? L.hi - k.close : k.close - L.lo) / k.close * 100;
+    if (isFinite(srDist)) okSR = !(srDist < SR_NEAR); else { srDist = null; srLevel = null; }
+  }
+
+  const valid = basic && okBig && okSR;
+  return { dir, i, m, a, b, rs, rlo, rhi, vr, xt, age, want, okMacro, okCross, posCross, recentCross, okRsi, nb, basic, okBig, rng, avgRng,
+           okSR, srDist, srLevel,
            okVol, okWick, wick, body, score: Math.round(nb / 3 * 100), valid, max: valid && okVol && okWick };
 }
 
@@ -921,7 +962,7 @@ function runScan(c, e9, e21, e200, r, ci) {
   const B = evalDir(S, ci, 'buy'), Sl = evalDir(S, ci, 'sell');
   if (B && Sl) {
     // viés: lado que domina (preço x EMA 200, EMA 9 x 21 e RSI acima/abaixo de 50)
-    const bp = B.okMacro + B.okCross + (B.rs > 50), sp = Sl.okMacro + Sl.okCross + (Sl.rs < 50);
+    const bp = B.okMacro + B.posCross + (B.rs > 50), sp = Sl.okMacro + Sl.posCross + (Sl.rs < 50);
     const bias = bp > sp ? 'buy' : sp > bp ? 'sell' : (B.rs >= 50 ? 'buy' : 'sell');
     const pick = B.valid ? B : Sl.valid ? Sl : bias === 'buy' ? B : Sl;
     cur = { pick, bias, biasPts: bias === 'buy' ? bp : sp, lx: S.lastX[ci], xt: S.lastX[ci] >= 0 ? S.cross[S.lastX[ci]] : null };
@@ -1019,7 +1060,9 @@ let rafId = 0, needFull = false, scanKey = '', scanVer = 0, scan = null;
 
 function schedule(full) {
   if (full) needFull = true;
-  if (!rafId) rafId = requestAnimationFrame(render);
+  if (rafId) return;
+  rafId = requestAnimationFrame(render);
+  if (document.hidden) setTimeout(() => { if (rafId) { cancelAnimationFrame(rafId); render(); } }, 250);   // aba em segundo plano não dispara rAF
 }
 
 const volColor = c => c.close >= c.open ? 'rgba(38,217,139,.40)' : 'rgba(255,91,110,.40)';
@@ -1058,13 +1101,16 @@ function draw(c) {
     if (e200[n - 1] != null) ema200S.update({ time: last.time, value: e200[n - 1] });
   }
 
-  /* suporte / resistência das últimas 50 velas */
+  const ci = last.final ? n - 1 : n - 2;
+
+  /* suporte / resistência: 50 velas fechadas até a última fechada, os mesmos níveis que a estratégia usa */
   let hi = -Infinity, lo = Infinity;
-  for (let i = Math.max(0, n - SR_BARS); i < n; i++) { if (c[i].high > hi) hi = c[i].high; if (c[i].low < lo) lo = c[i].low; }
+  const SRL = srLevels(c, ci >= 0 ? ci : n - 1);
+  if (SRL) { hi = SRL.hi; lo = SRL.lo; }
+  else for (let i = Math.max(0, n - SR_BARS); i < n; i++) { if (c[i].high > hi) hi = c[i].high; if (c[i].low < lo) lo = c[i].low; }
   updateSR(hi, lo);
 
   /* varredura de sinais: só recalcula quando uma nova vela fecha */
-  const ci = last.final ? n - 1 : n - 2;
   if (ci >= 1) {
     const key = state.symbol + '|' + state.tf + '|' + c[ci].t + '|' + scanVer;
     if (key !== scanKey) {
@@ -1124,16 +1170,20 @@ function renderLegend() {
 /* ---------- Painéis laterais ---------- */
 function checksHTML(ev) {
   const buy = ev.dir === 'buy';
-  const crossDetail = 'EMA 9 ' + (ev.a > ev.b ? 'acima' : 'abaixo') + ' da EMA 21' +
-    (ev.xt === ev.want && ev.age != null ? ' · ' + (ev.age === 0 ? 'cruzou nesta vela' : 'cruzou há ' + ev.age + (ev.age === 1 ? ' vela' : ' velas')) : '');
+  let crossDetail = 'EMA 9 ' + (ev.a > ev.b ? 'acima' : 'abaixo') + ' da EMA 21';
+  if (ev.xt === ev.want && ev.age != null) crossDetail += ' · último cruzamento ' + (buy ? 'de alta ' : 'de baixa ') + (ev.age === 0 ? 'nesta vela' : 'há ' + ev.age + (ev.age === 1 ? ' vela' : ' velas'));
+  else if (ev.posCross) crossDetail += ' · sem cruzamento nas velas carregadas (já estava alinhada)';
+  if (REQUIRE_RECENT_CROSS && ev.posCross && !ev.recentCross) crossDetail += ' · fora da janela de ' + CROSS_WINDOW + ' velas';
   const basics = [
     { name: buy ? 'Preço acima da EMA 200' : 'Preço abaixo da EMA 200', ok: ev.okMacro, detail: 'EMA 200 em ' + fmt(ev.m) },
-    { name: 'EMA 9 ' + (buy ? 'acima' : 'abaixo') + ' da EMA 21 (cruzada a favor)', ok: ev.okCross, detail: crossDetail },
+    { name: 'EMA 9 ' + (buy ? 'acima' : 'abaixo') + ' da EMA 21' + (REQUIRE_RECENT_CROSS ? ' (cruzamento recente)' : ''), ok: ev.okCross, detail: crossDetail },
     { name: 'RSI entre ' + ev.rlo + ' e ' + ev.rhi, ok: ev.okRsi, detail: 'RSI em ' + f1(ev.rs) }
   ];
   const guard = [
     { name: 'Vela normal (até ' + BIG_MULT + '× a média das últimas ' + BIG_LOOKBACK + ')', ok: ev.okBig,
-      detail: ev.avgRng > 0 ? f1(ev.rng / ev.avgRng) + '× a média' : 'sem referência' }
+      detail: ev.avgRng > 0 ? f1(ev.rng / ev.avgRng) + '× a média' : 'sem referência' },
+    { name: buy ? 'Longe da Resistência (' + SR_BARS + ')' : 'Longe do Suporte (' + SR_BARS + ')', ok: ev.okSR,
+      detail: ev.srDist == null ? 'nível ainda indisponível (sem bloqueio)' : (buy ? 'resistência ' : 'suporte ') + fmt(ev.srLevel) + ' · distância ' + f2(ev.srDist) + '% (mín. ' + f2(SR_NEAR) + '%)' }
   ];
   const extras = [
     { name: 'Volume maior que a média de 20', ok: ev.okVol, detail: f1(ev.vr) + '× a média' },
@@ -1142,20 +1192,22 @@ function checksHTML(ev) {
   ];
   const li = x => '<li class="' + (x.ok ? 'ok' : 'no') + '"><span class="ck" aria-label="' + (x.ok ? 'atendido' : 'não atendido') + '">' + (x.ok ? '[✔]' : '[✖]') + '</span><span class="nm">' + x.name + '<small>' + x.detail + '</small></span></li>';
   return '<li class="sep">3 regras do sinal</li>' + basics.map(li).join('') +
-    '<li class="sep">Trava de segurança</li>' + guard.map(li).join('') +
+    '<li class="sep">Travas de segurança</li>' + guard.map(li).join('') +
     '<li class="sep">★ Para a confluência máxima</li>' + extras.map(li).join('');
 }
 
-/* Motivo curto de "NÃO ENTRAR", sempre na direção do viés atual */
+/* Frase curta e exata de "NÃO ENTRAR", sempre na direção do viés atual */
 function waitReason(ev) {
   const buy = ev.dir === 'buy', miss = [];
+  if (!ev.okCross) miss.push(ev.posCross ? 'cruzamento 9x21 antigo (' + (ev.age == null ? 'fora da janela' : 'há ' + ev.age + ' velas, máx. ' + CROSS_WINDOW) + ')'
+                                         : (buy ? 'EMA 9 ainda abaixo da EMA 21' : 'EMA 9 ainda acima da EMA 21'));
   if (!ev.okMacro) miss.push(buy ? 'preço ainda abaixo da EMA 200' : 'preço ainda acima da EMA 200');
-  if (!ev.okCross) miss.push(buy ? 'EMA 9 ainda abaixo da EMA 21' : 'EMA 9 ainda acima da EMA 21');
   if (!ev.okRsi) miss.push(ev.rs > ev.rhi ? 'RSI muito esticado em ' + f1(ev.rs) + ' (máx. ' + ev.rhi + ' p/ ' + (buy ? 'compra' : 'venda') + ')'
                                          : 'RSI muito baixo em ' + f1(ev.rs) + ' (mín. ' + ev.rlo + ' p/ ' + (buy ? 'compra' : 'venda') + ')');
-  if (miss.length) return miss[0] + (miss.length > 1 ? ' (+' + (miss.length - 1) + (miss.length > 2 ? ' regras' : ' regra') + ')' : '');
-  if (!ev.okBig) return 'vela gigante (' + f1(ev.rng / ev.avgRng) + '× a média), risco de notícia brusca';
-  return 'condições em análise';
+  if (miss.length) return 'Aguardando: ' + miss[0] + (miss.length > 1 ? ' (+' + (miss.length - 1) + (miss.length > 2 ? ' regras' : ' regra') + ')' : '') + '.';
+  if (!ev.okSR) return buy ? 'Bloqueado: Preço colado na Resistência.' : 'Bloqueado: Preço colado no Suporte.';
+  if (!ev.okBig) return 'Bloqueado: vela gigante (' + f1(ev.rng / ev.avgRng) + '× a média), risco de notícia brusca.';
+  return 'Aguardando: condições em análise.';
 }
 
 function updateBanner(ci, c) {
@@ -1177,7 +1229,7 @@ function updateBanner(ci, c) {
       trig = fmt(c[ci].close);
       trigT = 'fechamento das ' + hms(c[ci].t + TFMS[state.tf]);
     } else {
-      sub = 'Aguardando: ' + waitReason(ev) + '.';
+      sub = waitReason(ev);
     }
   }
   state.bn = { cls, title, bias, biasCls, seal, sub, trig, trigT, score, start };
@@ -1185,6 +1237,16 @@ function updateBanner(ci, c) {
 }
 
 /* Desenha o banner. Se o sinal nasceu há mais da metade da vela, vira "SINAL ATRASADO" (reavaliado a cada 250 ms) */
+/* O selo só existe no DOM visível quando autorizado: display:none de verdade, não só opacidade */
+function setSeal(on) {
+  const el = $('bSeal');
+  on = !!on;
+  if (el.hidden === !on && (el.style.display === 'none') === !on) return;
+  el.hidden = !on;
+  el.style.display = on ? 'block' : 'none';
+  el.className = 'b-seal' + (on ? ' on' : '');
+  cache.delete('bSeal#c');
+}
 function paintBanner() {
   const b = state.bn;
   if (!b) return;
@@ -1199,7 +1261,7 @@ function paintBanner() {
   setClass('banner', 'banner ' + cls);
   setText('bTitle', title);
   setText('bBias', b.bias); setClass('bBias', 'b-bias ' + b.biasCls);
-  setClass('bSeal', 'b-seal' + (seal ? ' on' : ''));
+  setSeal(seal);
   setText('bSub', sub);
   setText('bTrig', b.trig);
   setText('bTrigT', b.trigT);
@@ -1210,14 +1272,17 @@ function paintBanner() {
 
 function updateAccuracy() {
   const st = scan && scan.st;
-  if (!st) { setText('accPct', '—'); setText('accSub', 'Calculando…'); return; }
+  const warn = $('accWarn');
+  if (!st) { setText('accPct', '—'); setText('accSub', 'Calculando…'); warn.hidden = true; return; }
   if (!st.n) {
+    warn.hidden = true;
     setText('accPct', '—'); $('accFill').style.width = '0%';
     setText('accSub', 'Nenhum sinal fechado nas últimas ' + scan.evalN + ' velas com estes filtros (' + st.pending + ' em andamento).');
     return;
   }
   const pct = Math.round(st.w / st.n * 100);
   setText('accPct', pct + '%');
+  warn.hidden = !(st.n >= 20 && pct < 52);      // só com amostra mínima de 20 sinais avaliados
   $('accFill').style.width = pct + '%';
   setClass('accFill', 'fill ' + (pct >= 55 ? 'good' : pct >= 45 ? 'mid' : 'bad'));
   $('accBar').setAttribute('aria-valuenow', pct);
@@ -1570,7 +1635,10 @@ function onKline(k) {
   const c = mkCandle(k.t, k.o, k.h, k.l, k.c, k.v);
   c.final = exch().softClose ? isClosed(c.t) : !!k.x;
   const arr = state.candles, last = arr[arr.length - 1];
-  if (last && c.t === last.t) arr[arr.length - 1] = c;
+  if (last && c.t === last.t) {
+    if (k.poll && !k.x && c.volume < last.volume - 1e-9) return;   // resposta REST mais antiga que o dado já recebido (volume só cresce dentro da vela): não sobrescreve
+    arr[arr.length - 1] = c;
+  }
   else if (!last || c.t > last.t) {
     if (last) last.final = true;                      // nova vela aberta = a anterior fechou
     arr.push(c); if (arr.length > MAX_CANDLES) arr.shift();
@@ -1609,15 +1677,15 @@ function startPolling(gen) {
     try {
       const rows = await restGet(ex, h => ex.histUrl(h, sym, state.tf, 2), ex.parseHist);
       if (!state.polling || gen !== state.gen) return;
-      for (const k of rows) onKline({ t: +k[0], o: k[1], h: k[2], l: k[3], c: k[4], v: k[5], x: isClosed(+k[0], k[6]) });
-      setStatus('ok', 'Ao vivo · atualização a cada 2s');
+      for (const k of rows) onKline({ t: +k[0], o: k[1], h: k[2], l: k[3], c: k[4], v: k[5], x: isClosed(+k[0], k[6]), poll: true });
+      setStatus('ok', 'Ao vivo · atualização a cada ' + ((ex.pollEvery || POLL_EVERY) / 1000) + 's');
       if (tick++ % 5 === 0 && ex.tickerUrl && !ex.tickerRest) await fetchTicker(ex, sym, gen);
     } catch (e) {
       if (!e.invalid && state.polling) setStatus('err', 'Sem conexão · tentando de novo…');
     } finally { busy = false; }
   };
   run();
-  state.pollTimer = setInterval(run, POLL_EVERY);
+  state.pollTimer = setInterval(run, ex.pollEvery || POLL_EVERY);
 }
 function stopPolling() {
   state.polling = false;
@@ -1673,9 +1741,9 @@ function resetForSelection() {
   candleSeries.setMarkers([]); clearSR();
   setText('price', '—'); setText('chg', '—'); setHTML('hl', '');
   state.bn = null;
-  setText('bTitle', 'NÃO ENTRAR — AGUARDAR'); setClass('banner', 'banner wait'); setText('bSub', 'Carregando indicadores…'); setText('bBias', 'Viés atual: calculando…'); setClass('bBias', 'b-bias'); setClass('bSeal', 'b-seal');
+  setText('bTitle', 'NÃO ENTRAR — AGUARDAR'); setClass('banner', 'banner wait'); setText('bSub', 'Carregando indicadores…'); setText('bBias', 'Viés atual: calculando…'); setClass('bBias', 'b-bias'); setSeal(false);
   setText('bTrig', '—'); setText('bTrigT', 'sem sinal confirmado'); $('bFill').style.width = '0%';
-  setText('accPct', '—'); setText('accSub', 'Calculando…'); $('accFill').style.width = '0%';
+  setText('accPct', '—'); setText('accSub', 'Calculando…'); $('accFill').style.width = '0%'; $('accWarn').hidden = true;
 }
 
 function changeSelection() {
