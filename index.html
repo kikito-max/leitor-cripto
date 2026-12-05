@@ -118,6 +118,8 @@ body.hz #platform{border-color:rgba(240,185,11,.6);color:var(--warn)}
 .b-bias.up{color:var(--up)} .b-bias.down{color:var(--down)}
 .b-bias.up::before{content:"▲ "} .b-bias.down::before{content:"▼ "}
 .banner.buy .b-bias,.banner.sell .b-bias{color:#fff;background:rgba(0,0,0,.28)}
+.b-cap{margin-top:6px;font:700 12px var(--sans);letter-spacing:.04em;color:var(--muted)}
+.banner.buy .b-cap,.banner.sell .b-cap{color:#fff}
 .b-seal{display:none;width:fit-content;margin-top:10px;padding:6px 16px;border-radius:999px;background:#ffd34d;color:#2b1d00;font:900 clamp(14px,2.2vw,20px) var(--sans);letter-spacing:.06em;box-shadow:0 0 20px rgba(255,211,77,.75);animation:blink 1.4s steps(2,start) infinite}
 .b-seal.on{display:block}
 .b-seal[hidden]{display:none!important}
@@ -326,6 +328,7 @@ body.hz #platform{border-color:rgba(240,185,11,.6);color:var(--warn)}
       <div class="fill" id="bFill"></div>
       <i class="tk" style="left:33.3%"></i><i class="tk" style="left:66.6%"></i>
     </div>
+    <div class="b-cap" id="bCap">0 de 3 regras básicas atendidas</div>
   </div>
   <div class="b-trig">
     <div class="k">Preço do gatilho</div>
@@ -682,7 +685,7 @@ const state = {
   candles: [], gen: 0, ws: null, hostIdx: 0,
   retry: 0, retryTimer: 0, mirrorUntil: 0,
   polling: false, pollTimer: 0, pollKick: 0, tkTimer: 0, timeOffset: 0,
-  ticker: null, hover: null, resetView: true, lastMsg: 0,
+  ticker: null, hover: null, resetView: true, lastMsg: 0, lastData: 0, wsRetry: 0, wsRetryTimer: 0, loading: false, statusKind: 'wait',
   good: null, armed: false, sound: false, wake: false, hist: [], bn: null
 };
 const fmt = v => nf(state.dec).format(v);
@@ -900,6 +903,7 @@ function evalDir(S, i, dir) {
   const recentCross = xt === want && age != null && age <= CROSS_WINDOW;
   const okCross = posCross && (!REQUIRE_RECENT_CROSS || recentCross);
   const okRsi = rs >= rlo && rs <= rhi;                  // RSI na zona saudável
+  const exhaust = buy ? rs > 70 : rs < 30;               // RSI em exaustão (já fora da faixa da estratégia; só muda a mensagem)
   const nb = okMacro + okCross + okRsi;
   const basic = nb === 3;
 
@@ -926,7 +930,7 @@ function evalDir(S, i, dir) {
   }
 
   const valid = basic && okBig && okSR;
-  return { dir, i, m, a, b, rs, rlo, rhi, vr, xt, age, want, okMacro, okCross, posCross, recentCross, okRsi, nb, basic, okBig, rng, avgRng,
+  return { dir, i, m, a, b, rs, rlo, rhi, vr, xt, age, want, okMacro, okCross, posCross, recentCross, okRsi, exhaust, nb, basic, okBig, rng, avgRng,
            okSR, srDist, srLevel,
            okVol, okWick, wick, body, score: Math.round(nb / 3 * 100), valid, max: valid && okVol && okWick };
 }
@@ -1198,25 +1202,32 @@ function checksHTML(ev) {
 
 /* Frase curta e exata de "NÃO ENTRAR", sempre na direção do viés atual */
 function waitReason(ev) {
-  const buy = ev.dir === 'buy', miss = [];
+  const buy = ev.dir === 'buy', blocks = [], miss = [];
+  // travas: são o motivo principal e nunca ficam escondidas por regras que também faltam
+  if (!ev.okSR) blocks.push(buy ? 'Bloqueado: Preço colado na Resistência.' : 'Bloqueado: Preço colado no Suporte.');
+  if (ev.exhaust) blocks.push(buy ? 'Bloqueado: RSI em exaustão (sobrecomprado).' : 'Bloqueado: RSI em exaustão (sobrevendido).');
+  if (!ev.okBig) blocks.push('Bloqueado: vela gigante (' + f1(ev.rng / ev.avgRng) + '× a média), risco de notícia brusca.');
+  // regras básicas que faltam
   if (!ev.okCross) miss.push(ev.posCross ? 'cruzamento 9x21 antigo (' + (ev.age == null ? 'fora da janela' : 'há ' + ev.age + ' velas, máx. ' + CROSS_WINDOW) + ')'
                                          : (buy ? 'EMA 9 ainda abaixo da EMA 21' : 'EMA 9 ainda acima da EMA 21'));
   if (!ev.okMacro) miss.push(buy ? 'preço ainda abaixo da EMA 200' : 'preço ainda acima da EMA 200');
-  if (!ev.okRsi) miss.push(ev.rs > ev.rhi ? 'RSI muito esticado em ' + f1(ev.rs) + ' (máx. ' + ev.rhi + ' p/ ' + (buy ? 'compra' : 'venda') + ')'
-                                         : 'RSI muito baixo em ' + f1(ev.rs) + ' (mín. ' + ev.rlo + ' p/ ' + (buy ? 'compra' : 'venda') + ')');
+  if (!ev.okRsi && !ev.exhaust) miss.push(ev.rs > ev.rhi ? 'RSI muito esticado em ' + f1(ev.rs) + ' (máx. ' + ev.rhi + ' p/ ' + (buy ? 'compra' : 'venda') + ')'
+                                                          : 'RSI muito baixo em ' + f1(ev.rs) + ' (mín. ' + ev.rlo + ' p/ ' + (buy ? 'compra' : 'venda') + ')');
+  if (blocks.length) {
+    const others = blocks.slice(1).map(x => x.replace(/^Bloqueado: /, '').replace(/\.$/, '')).concat(miss);
+    return blocks[0] + (others.length ? ' Também: ' + others.join('; ') + '.' : '');
+  }
   if (miss.length) return 'Aguardando: ' + miss[0] + (miss.length > 1 ? ' (+' + (miss.length - 1) + (miss.length > 2 ? ' regras' : ' regra') + ')' : '') + '.';
-  if (!ev.okSR) return buy ? 'Bloqueado: Preço colado na Resistência.' : 'Bloqueado: Preço colado no Suporte.';
-  if (!ev.okBig) return 'Bloqueado: vela gigante (' + f1(ev.rng / ev.avgRng) + '× a média), risco de notícia brusca.';
   return 'Aguardando: condições em análise.';
 }
 
 function updateBanner(ci, c) {
   const cur = scan && scan.cur;
   let cls = 'wait', title = 'NÃO ENTRAR — AGUARDAR', bias = 'Viés atual: calculando…', biasCls = '', seal = false;
-  let sub = 'Calculando indicadores…', trig = '—', trigT = 'sem sinal confirmado', score = 0, start = null;
+  let sub = 'Calculando indicadores…', trig = '—', trigT = 'sem sinal confirmado', score = 0, nb = 0, start = null;
   if (cur) {
     const ev = cur.pick, buy = ev.dir === 'buy', up = cur.bias === 'buy';
-    score = ev.score;
+    score = ev.score; nb = ev.nb;
     bias = 'Viés atual: ' + (up ? 'Alta (Compradores dominando)' : 'Baixa (Vendedores dominando)');
     biasCls = up ? 'up' : 'down';
     if (ev.valid) {
@@ -1232,7 +1243,7 @@ function updateBanner(ci, c) {
       sub = waitReason(ev);
     }
   }
-  state.bn = { cls, title, bias, biasCls, seal, sub, trig, trigT, score, start };
+  state.bn = { cls, title, bias, biasCls, seal, sub, trig, trigT, score, nb, start };
   paintBanner();
 }
 
@@ -1250,7 +1261,7 @@ function setSeal(on) {
 function paintBanner() {
   const b = state.bn;
   if (!b) return;
-  let cls = b.cls, title = b.title, sub = b.sub, seal = b.seal;
+  let cls = b.cls, title = b.title, sub = b.sub, seal = b.seal && state.statusKind === 'ok';
   if (b.start != null && (cls === 'buy' || cls === 'sell')) {
     const tfMs = TFMS[state.tf], el = serverNow() - b.start;
     if (el > tfMs / 2) {
@@ -1262,6 +1273,7 @@ function paintBanner() {
   setText('bTitle', title);
   setText('bBias', b.bias); setClass('bBias', 'b-bias ' + b.biasCls);
   setSeal(seal);
+  setText('bCap', b.nb + ' de 3 regras básicas atendidas');
   setText('bSub', sub);
   setText('bTrig', b.trig);
   setText('bTrigT', b.trigT);
@@ -1340,7 +1352,7 @@ function updatePanels(c, e9, e21, e200, r, hi, lo, scan) {
   if (cur) {
     const ev = cur.pick;
     setText('checksTitle', 'Vela fechada às ' + hms(c[ci].t + TFMS[state.tf]));
-    setText('checksDir', 'Setup de ' + (ev.dir === 'buy' ? 'COMPRA' : 'VENDA') + ' · ' + ev.score + '%');
+    setText('checksDir', (ev.dir === 'buy' ? 'COMPRA' : 'VENDA') + ' · ' + ev.nb + ' de 3 regras básicas atendidas');
     setHTML('checks', checksHTML(ev));
   } else {
     setText('checksTitle', 'Critérios da estratégia'); setText('checksDir', '—');
@@ -1458,7 +1470,10 @@ function applyPlatform() {
 /* =========================================================
    Dados: REST rápido + WebSocket + atualização por REST de reserva
    ========================================================= */
-function setStatus(kind, text) { setClass('status', 'status ' + kind); setText('statusTxt', text); }
+function setStatus(kind, text) {
+  setClass('status', 'status ' + kind); setText('statusTxt', text);
+  if (state.statusKind !== kind) { state.statusKind = kind; paintBanner(); }   // o selo só aparece com o status "Ao vivo"
+}
 
 function showOverlay(html, retry) {
   const el = $('overlay');
@@ -1542,27 +1557,66 @@ function closeWS() {
   if (ws) { ws.onopen = ws.onmessage = ws.onclose = ws.onerror = null; try { ws.close(); } catch (_) {} }
 }
 
+/* Recarga completa do histórico (só quando o histórico falha) */
 function scheduleRetry() {
   clearTimeout(state.retryTimer);
   const delay = Math.min(15000, 1000 * Math.pow(2, state.retry++));
-  if (!state.polling) setStatus('err', 'Reconectando em ' + Math.ceil(delay / 1000) + 's…');
+  setStatus('err', 'Reconectando em ' + Math.ceil(delay / 1000) + 's…');
   state.retryTimer = setTimeout(load, delay);
+}
+
+/* Nova tentativa só do WebSocket: não baixa o histórico e não interrompe o polling REST */
+function scheduleWsRetry(gen) {
+  clearTimeout(state.wsRetryTimer);
+  const delay = Math.min(15000, 1000 * Math.pow(2, state.wsRetry++));
+  if (!state.polling) setStatus('err', 'Reconectando em ' + Math.ceil(delay / 1000) + 's…');
+  state.wsRetryTimer = setTimeout(() => {
+    if (gen !== state.gen || state.loading || (state.ws && state.ws.readyState <= 1)) return;
+    connectWS(gen);
+  }, delay);
+}
+
+/* Reconexão imediata (aba voltou, internet voltou, botão Reconectar) */
+function reconnectNow(force) {
+  if (state.loading) return;
+  if (!state.candles.length) { state.retry = 0; load(); return; }              // o histórico nunca carregou: recarrega
+  const alive = state.ws && state.ws.readyState <= 1;
+  if (alive && !force) return;
+  clearTimeout(state.wsRetryTimer);
+  state.wsRetry = 0;
+  connectWS(state.gen);
+  if (exch().canPoll && !(state.ws && state.ws.readyState === 1)) { clearTimeout(state.pollKick); state.pollKick = setTimeout(() => { if (!(state.ws && state.ws.readyState === 1)) startPolling(state.gen); }, POLL_AFTER); }
+}
+
+/* Preenche velas perdidas durante uma queda: busca só o necessário e junta por horário (sem apagar nada) */
+async function backfill(gen, gapMs) {
+  const ex = exch(), sym = nativeSym();
+  const n = Math.max(2, Math.min(HISTORY, Math.floor(gapMs / TFMS[state.tf]) + 2));
+  try {
+    const rows = await restGet(ex, h => ex.histUrl(h, sym, state.tf, n), ex.parseHist);
+    if (gen !== state.gen) return;
+    for (const k of rows) onKline({ t: +k[0], o: k[1], h: k[2], l: k[3], c: k[4], v: k[5], x: isClosed(+k[0], k[6]), poll: true });
+  } catch (_) {}
 }
 
 async function load() {
   clearTimeout(state.retryTimer);
+  clearTimeout(state.wsRetryTimer);
   clearInterval(state.tkTimer);
   stopPolling();
   const gen = ++state.gen;
   const ex = exch(), sym = nativeSym();
   closeWS();
+  state.loading = true; state.wsRetry = 0;
   if (!state.candles.length) showOverlay('Carregando ' + pretty(state.symbol) + ' · ' + state.tf + ' (' + PLAT_NAME[state.platform] + ')…');
   setStatus('wait', 'Carregando histórico…');
   try {
     const rows = await restGet(ex, h => ex.histUrl(h, sym, state.tf, HISTORY), ex.parseHist);
     if (gen !== state.gen) return;
+    state.loading = false;
     state.candles = rows.slice(-HISTORY).map(k => { const c = mkCandle(+k[0], k[1], k[2], k[3], k[4], k[5]); c.final = isClosed(c.t, k[6]); return c; });
     state.good = { platform: state.platform, symbol: state.symbol, tf: state.tf };
+    state.lastData = Date.now();
     hideOverlay();                                   // o gráfico aparece já, sem esperar o WebSocket
     schedule(true);
     setStatus('wait', 'Histórico carregado · conectando ao vivo…');
@@ -1572,6 +1626,7 @@ async function load() {
     if (ex.canPoll) state.pollKick = setTimeout(() => { if (gen === state.gen && !(state.ws && state.ws.readyState === 1)) startPolling(gen); }, POLL_AFTER);
   } catch (e) {
     if (gen !== state.gen) return;
+    state.loading = false;
     if (e.invalid) { handleInvalid(); return; }
     if (!state.candles.length) showOverlay('Não foi possível carregar os dados da ' + ex.name + '.<br><small style="color:var(--muted)">Verifique sua conexão ou se a corretora está acessível na sua região (ou escolha outra). Nova tentativa automática em andamento.</small>', true);
     scheduleRetry();
@@ -1583,7 +1638,8 @@ function connectWS(gen, idx, tried) {
   if (idx === undefined) { idx = n > 1 && Date.now() < state.mirrorUntil ? 1 : 0; tried = 0; }
   const sym = nativeSym(), cx = { tf: state.tf, sym: sym };
   let ws;
-  try { ws = new WebSocket(ex.wsUrl(ex.ws[idx], sym, state.tf)); } catch (_) { scheduleRetry(); return; }
+  closeWS();                                                // nunca deixa duas conexões abertas
+  try { ws = new WebSocket(ex.wsUrl(ex.ws[idx], sym, state.tf)); } catch (_) { if (ex.canPoll) startPolling(gen); scheduleWsRetry(gen); return; }
   state.ws = ws;
   state.lastMsg = Date.now();
   let opened = false, failed = false, timer = 0;
@@ -1601,7 +1657,7 @@ function connectWS(gen, idx, tried) {
       connectWS(gen, (idx + 1) % n, tried + 1);
     } else {
       if (ex.canPoll) startPolling(gen);                   // WebSocket fora do ar: mantém o gráfico vivo por REST
-      scheduleRetry();
+      scheduleWsRetry(gen);                                // e tenta só o WebSocket de novo (sem recarregar o histórico)
     }
   };
   timer = setTimeout(() => { if (!opened) fail(); }, n > 1 ? WS_OPEN_TIMEOUT : SECOND_TIMEOUT);
@@ -1610,7 +1666,9 @@ function connectWS(gen, idx, tried) {
     if (ws !== state.ws) return;
     opened = true; clearTimeout(timer);
     stopPolling();
-    state.retry = 0; state.hostIdx = idx; state.lastMsg = Date.now();
+    const gap = Date.now() - state.lastData;                // tempo sem dados (queda sem polling, aba em segundo plano…)
+    if (state.candles.length && gap > Math.min(5000, TFMS[state.tf] / 4)) backfill(gen, gap);
+    state.wsRetry = 0; state.hostIdx = idx; state.lastMsg = state.lastData = Date.now();
     try { for (const s of ex.wsSubs(sym, state.tf)) ws.send(typeof s === 'string' ? s : JSON.stringify(s)); } catch (_) {}
     clearInterval(state.pingTimer);
     if (ex.ping) state.pingTimer = setInterval(() => { if (ws.readyState === 1) { try { ws.send(ex.ping.data); } catch (_) {} } }, ex.ping.every);
@@ -1618,7 +1676,7 @@ function connectWS(gen, idx, tried) {
   };
   ws.onmessage = ev => {
     if (ws !== state.ws) return;
-    state.lastMsg = Date.now();
+    state.lastMsg = state.lastData = Date.now();
     let evs;
     try { evs = ex.wsParse(ev.data, cx); } catch (_) { return; }
     for (const e of evs) {
@@ -1675,9 +1733,12 @@ function startPolling(gen) {
     if (busy || !state.polling || gen !== state.gen) return;
     busy = true;
     try {
-      const rows = await restGet(ex, h => ex.histUrl(h, sym, state.tf, 2), ex.parseHist);
+      // normalmente só as 2 últimas velas; depois de uma pausa longa (aba dormindo, internet caiu) busca as que ficaram faltando
+      const miss = Math.floor((Date.now() - state.lastData) / TFMS[state.tf]) + 2;
+      const rows = await restGet(ex, h => ex.histUrl(h, sym, state.tf, Math.max(2, Math.min(HISTORY, miss))), ex.parseHist);
       if (!state.polling || gen !== state.gen) return;
       for (const k of rows) onKline({ t: +k[0], o: k[1], h: k[2], l: k[3], c: k[4], v: k[5], x: isClosed(+k[0], k[6]), poll: true });
+      state.lastData = Date.now();
       setStatus('ok', 'Ao vivo · atualização a cada ' + ((ex.pollEvery || POLL_EVERY) / 1000) + 's');
       if (tick++ % 5 === 0 && ex.tickerUrl && !ex.tickerRest) await fetchTicker(ex, sym, gen);
     } catch (e) {
@@ -1704,12 +1765,10 @@ setInterval(() => {
 setInterval(() => {
   if (state.ws && state.ws.readyState === WebSocket.OPEN && Date.now() - state.lastMsg > 25000) { try { state.ws.close(); } catch (_) {} }
 }, 5000);
-document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && (!state.ws || state.ws.readyState !== WebSocket.OPEN)) { state.retry = 0; load(); }
-});
-window.addEventListener('online', () => { state.retry = 0; load(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) reconnectNow(false); });
+window.addEventListener('online', () => reconnectNow(false));
 
-function reconnect() { state.retry = 0; state.mirrorUntil = 0; load(); }
+function reconnect() { state.retry = 0; state.mirrorUntil = 0; reconnectNow(true); }
 $('reconnect').addEventListener('click', () => { toast('Reconectando…'); reconnect(); });
 
 /* =========================================================
@@ -1741,7 +1800,7 @@ function resetForSelection() {
   candleSeries.setMarkers([]); clearSR();
   setText('price', '—'); setText('chg', '—'); setHTML('hl', '');
   state.bn = null;
-  setText('bTitle', 'NÃO ENTRAR — AGUARDAR'); setClass('banner', 'banner wait'); setText('bSub', 'Carregando indicadores…'); setText('bBias', 'Viés atual: calculando…'); setClass('bBias', 'b-bias'); setSeal(false);
+  setText('bTitle', 'NÃO ENTRAR — AGUARDAR'); setClass('banner', 'banner wait'); setText('bSub', 'Carregando indicadores…'); setText('bCap', '0 de 3 regras básicas atendidas'); setText('bBias', 'Viés atual: calculando…'); setClass('bBias', 'b-bias'); setSeal(false);
   setText('bTrig', '—'); setText('bTrigT', 'sem sinal confirmado'); $('bFill').style.width = '0%';
   setText('accPct', '—'); setText('accSub', 'Calculando…'); $('accFill').style.width = '0%'; $('accWarn').hidden = true;
 }
